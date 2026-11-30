@@ -28,3 +28,13 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules (EzanaFlow)
+
+- Stack is TanStack Start + Lovable Cloud, not the Next.js/Express/Prisma/Redis stack the brief names. Why: it is the only stack this project runs on; map brief concepts onto server functions and Cloud tables.
+- Public pages wrap their content in `SiteLayout` (src/components/site/site-layout.tsx); no pathless layout for them. Why: `index.tsx` must stay the only file claiming `/`.
+- Plan prices and limits live only in `src/lib/plans.ts` until billing moves them to a table; never repeat the numbers in page copy. Why: one source for prices.
+- Colors, gradients, shadows and fonts are tokens in `src/styles.css`; the navy hero/footer use the `navy-*` tokens. Why: light and dark themes must both hold.
+- Theme is the `dark` class on `<html>`, stored under `ezanaflow-theme` and applied by the inline script in `__root.tsx`. Why: avoids a flash of the wrong theme.
+- Dashboard figures come from database rows only; no sample numbers. Why: brief forbids mock data.
+- Every table carrying tenant data has an `organization_id` and policies checked through a security-definer membership function. Why: strict tenant isolation without recursive policies.
