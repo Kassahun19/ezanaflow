@@ -5,6 +5,8 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 
+import { useAuthUser } from "@/hooks/use-auth-user";
+
 import { Logo } from "./logo";
 import { ThemeToggle } from "./theme-toggle";
 
@@ -18,6 +20,7 @@ const NAV = [
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
+  const user = useAuthUser();
 
   return (
     <header className="sticky top-0 z-40 border-b border-border/70 bg-background/85 backdrop-blur-md">
@@ -41,12 +44,20 @@ export function SiteHeader() {
 
         <div className="flex items-center gap-1.5">
           <ThemeToggle />
-          <Button asChild variant="ghost" className="hidden sm:inline-flex">
-            <Link to="/login">Sign in</Link>
-          </Button>
-          <Button asChild className="hidden sm:inline-flex">
-            <Link to="/register">Start free</Link>
-          </Button>
+          {user ? (
+            <Button asChild className="hidden sm:inline-flex">
+              <Link to="/dashboard">Dashboard</Link>
+            </Button>
+          ) : (
+            <>
+              <Button asChild variant="ghost" className="hidden sm:inline-flex">
+                <Link to="/login">Sign in</Link>
+              </Button>
+              <Button asChild className="hidden sm:inline-flex">
+                <Link to="/register">Start free</Link>
+              </Button>
+            </>
+          )}
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger asChild>
               <Button variant="ghost" size="icon" className="lg:hidden" aria-label="Open menu">
@@ -82,16 +93,26 @@ export function SiteHeader() {
                 </Link>
               </nav>
               <div className="mt-6 flex flex-col gap-2">
-                <Button asChild variant="outline">
-                  <Link to="/login" onClick={() => setOpen(false)}>
-                    Sign in
-                  </Link>
-                </Button>
-                <Button asChild>
-                  <Link to="/register" onClick={() => setOpen(false)}>
-                    Start free
-                  </Link>
-                </Button>
+                {user ? (
+                  <Button asChild>
+                    <Link to="/dashboard" onClick={() => setOpen(false)}>
+                      Dashboard
+                    </Link>
+                  </Button>
+                ) : (
+                  <>
+                    <Button asChild variant="outline">
+                      <Link to="/login" onClick={() => setOpen(false)}>
+                        Sign in
+                      </Link>
+                    </Button>
+                    <Button asChild>
+                      <Link to="/register" onClick={() => setOpen(false)}>
+                        Start free
+                      </Link>
+                    </Button>
+                  </>
+                )}
               </div>
             </SheetContent>
           </Sheet>
