@@ -36,12 +36,13 @@ const NAV = [
 ] as const;
 
 function DashboardError({ error, reset }: ErrorComponentProps) {
+  const message = error instanceof Error ? error.message : "Please try again.";
   const router = useRouter();
   return (
     <div className="flex min-h-screen items-center justify-center bg-background p-6 text-center">
       <div className="max-w-sm">
         <h1 className="text-xl font-semibold">We couldn't load your workspace</h1>
-        <p className="mt-2 text-sm text-muted-foreground">{error.message}</p>
+        <p className="mt-2 text-sm text-muted-foreground">{message}</p>
         <Button
           className="mt-6"
           onClick={() => {
