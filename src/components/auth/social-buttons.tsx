@@ -1,9 +1,8 @@
-import { LovableMark } from "@lovable.dev/cloud-auth-js/react";
 import { useState } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
-import { lovable } from "@/integrations/lovable/index";
+import { supabase } from "@/integrations/supabase/client";
 
 function GoogleLogo() {
   return (
@@ -19,18 +18,17 @@ function GoogleLogo() {
 export function SocialButtons() {
   const [busy, setBusy] = useState(false);
 
-  async function signIn(provider: "google" | "lovable") {
+  async function signIn() {
     setBusy(true);
     // Returns to the public sign-in page, which forwards to the dashboard once the session exists.
-    const result = await lovable.auth.signInWithOAuth(provider, {
-      redirect_uri: `${window.location.origin}/login`,
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: `${window.location.origin}/login` },
     });
-    if (result.error) {
+    if (error) {
       toast.error("We couldn't sign you in. Please try again.");
       setBusy(false);
-      return;
     }
-    if (!result.redirected) setBusy(false);
   }
 
   return (
@@ -39,21 +37,11 @@ export function SocialButtons() {
         type="button"
         variant="outline"
         disabled={busy}
-        onClick={() => signIn("google")}
+        onClick={signIn}
         className="h-10 w-full gap-2.5 border-[#747775] bg-[#FFFFFF] px-3 text-sm font-medium text-[#1F1F1F] hover:bg-[#F2F2F2] hover:text-[#1F1F1F] dark:border-[#8E918F] dark:bg-[#131314] dark:text-[#E3E3E3] dark:hover:bg-[#1f1f20] dark:hover:text-[#E3E3E3]"
       >
         <GoogleLogo />
         Continue with Google
-      </Button>
-      <Button
-        type="button"
-        variant="outline"
-        disabled={busy}
-        onClick={() => signIn("lovable")}
-        className="h-10 w-full gap-2.5"
-      >
-        <LovableMark className="size-[18px]" />
-        Continue with Lovable
       </Button>
       <div className="my-3 flex items-center gap-3 text-xs text-muted-foreground">
         <span className="h-px flex-1 bg-border" />

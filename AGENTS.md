@@ -31,10 +31,11 @@ use the editor.
 
 ## Project rules (EzanaFlow)
 
-- Stack is TanStack Start + Lovable Cloud, not the Next.js/Express/Prisma/Redis stack the brief names. Why: it is the only stack this project runs on; map brief concepts onto server functions and Cloud tables.
+- Stack is TanStack Start + the user's own Supabase project (not Lovable Cloud), not the Next.js/Express/Prisma/Redis stack the brief names. Why: the user chose their own Supabase; map brief concepts onto server functions and Supabase tables. The `drizzle/` folder is a leftover and is not the schema source.
+- Social sign-in calls `supabase.auth.signInWithOAuth` directly, never the Lovable broker. Why: the broker does not serve user-managed Supabase.
 - Public pages wrap their content in `SiteLayout` (src/components/site/site-layout.tsx); no pathless layout for them. Why: `index.tsx` must stay the only file claiming `/`.
 - Plan prices and limits live only in `src/lib/plans.ts` until billing moves them to a table; never repeat the numbers in page copy. Why: one source for prices.
 - Colors, gradients, shadows and fonts are tokens in `src/styles.css`; the navy hero/footer use the `navy-*` tokens. Why: light and dark themes must both hold.
 - Theme is the `dark` class on `<html>`, stored under `ezanaflow-theme` and applied by the inline script in `__root.tsx`. Why: avoids a flash of the wrong theme.
 - Dashboard figures come from database rows only; no sample numbers. Why: brief forbids mock data.
-- Every table carrying tenant data has an `organization_id` and policies checked through a security-definer membership function. Why: strict tenant isolation without recursive policies.
+- Every table carrying tenant data has an `organization_id` and policies checked through a security-definer membership function kept in the `private` schema. Why: strict tenant isolation without recursive policies, and the helpers must not be callable through the API.
