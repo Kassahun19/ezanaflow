@@ -1,14 +1,17 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, Bot, CreditCard, Plug, ShieldCheck, Users, Workflow } from "lucide-react";
+import { ArrowRight, Bot, CreditCard, Plug, ShieldCheck, Users, Workflow, Zap } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
 import { PLANS, formatCount, formatEtb } from "@/lib/plans";
 import {
+  CREDITS_CHANGED_EVENT,
+  loadFreeCreditsState,
   loadStudioAgents,
   loadStudioIntegrations,
   loadStudioWorkflows,
+  type FreeCreditsState,
 } from "@/lib/studio-store";
 import { ROLE_LABELS, workspaceQuery } from "@/lib/workspace";
 
@@ -45,13 +48,25 @@ function OverviewPage() {
   const firstName = data.fullName.split(" ")[0] || "there";
 
   const [counts, setCounts] = useState({ agents: 0, workflows: 0, integrations: 0 });
+  const [credits, setCredits] = useState<FreeCreditsState>(() => loadFreeCreditsState());
+
   useEffect(() => {
     setCounts({
       agents: loadStudioAgents().length,
       workflows: loadStudioWorkflows().length,
       integrations: loadStudioIntegrations().length,
     });
+    setCredits(loadFreeCreditsState());
+
+    const onChanged = (ev: Event) => {
+      const detail = (ev as CustomEvent<FreeCreditsState>).detail;
+      setCredits(detail ?? loadFreeCreditsState());
+    };
+    window.addEventListener(CREDITS_CHANGED_EVENT, onChanged);
+    return () => window.removeEventListener(CREDITS_CHANGED_EVENT, onChanged);
   }, []);
+
+  const remainingCredits = Math.max(0, credits.limit - credits.used);
 
   return (
     <>
@@ -61,12 +76,18 @@ function OverviewPage() {
         This is the home of {data.organization.name}.
       </p>
 
-      <div className="mt-8 grid gap-4 sm:grid-cols-3">
+      <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard
           icon={<CreditCard />}
           label="Plan"
           value={plan.name}
           note={plan.priceEtb === null ? "Custom pricing" : `${formatEtb(plan.priceEtb)} per month`}
+        />
+        <StatCard
+          icon={<Zap />}
+          label="Daily AI credits"
+          value={`${formatCount(remainingCredits)} left`}
+          note={`${formatCount(credits.used)} of ${formatCount(credits.limit)} used today`}
         />
         <StatCard
           icon={<Users />}

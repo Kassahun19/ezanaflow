@@ -16,9 +16,13 @@ function DashboardAgentsPage() {
       <p className="eyebrow text-primary">AI Agent Builder</p>
       <h1 className="mt-2 text-3xl font-semibold">Build and test AI agents</h1>
       <p className="mt-2 mb-8 text-muted-foreground">
-        Create agents manually or auto-generate them with Gemini, ChatGPT, Claude, DeepSeek, and Grok.
+        Create agents manually or auto-generate them with Free and Paid Google Gemini and OpenAI ChatGPT models.
       </p>
-      <AgentBuilder organizationId={data.organization.id} userId={data.userId} />
+      <AgentBuilder
+        organizationId={data.organization.id}
+        userId={data.userId}
+        showCreditPrompt={false}
+      />
     </>
   );
 }

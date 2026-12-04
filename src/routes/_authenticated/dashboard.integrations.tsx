@@ -15,7 +15,7 @@ function DashboardIntegrationsPage() {
       <p className="mt-2 mb-8 text-muted-foreground">
         Generate and test Telegram, Google Workspace, Chapa, and custom REST connectors.
       </p>
-      <IntegrationsStudio />
+      <IntegrationsStudio showCreditPrompt={false} />
     </>
   );
 }

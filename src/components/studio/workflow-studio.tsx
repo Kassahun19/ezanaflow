@@ -24,27 +24,25 @@ import {
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { toast } from "sonner";
 
+import { CreditsPrompt, SWITCH_MODEL_EVENT } from "@/components/dashboard/credits-prompt";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
-  SelectItem,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import {
-  AGENT_MODELS,
   DEFAULT_AGENT_MODEL,
+  findModel,
   modelLabel,
   type ConnectedModelId,
-  type ProviderStatusMap,
 } from "@/lib/agent-models";
 import {
   aiBuildWorkflow,
-  getAiProviderStatus,
   runWorkflowAiNode,
   testHttpIntegration,
 } from "@/lib/ai/studio.functions";
@@ -52,7 +50,9 @@ import {
   exportWorkflowToN8nJson,
   loadStudioWorkflows,
   makeId,
+  recordFreeCreditUsage,
   saveStudioWorkflows,
+  triggerCreditsExhaustedPrompt,
 } from "@/lib/studio-store";
 import { WORKFLOW_STARTER_TEMPLATES } from "@/lib/studio-templates";
 import type {
@@ -64,6 +64,8 @@ import type {
   WorkflowNodeType,
 } from "@/lib/studio-types";
 import { cn } from "@/lib/utils";
+
+import { ModelSelectItems } from "./model-select-items";
 
 const NODE_PALETTE: readonly {
   type: WorkflowNodeType;
@@ -162,12 +164,11 @@ function topologicalOrder(nodes: WorkflowNode[], edges: WorkflowEdge[]): Workflo
   return ordered;
 }
 
-export function WorkflowStudio() {
+export function WorkflowStudio({ showCreditPrompt = true }: { showCreditPrompt?: boolean } = {}) {
   const [workflows, setWorkflows] = useState<StudioWorkflow[]>([]);
   const [selectedWfId, setSelectedWfId] = useState<string>("");
   const [selectedNodeId, setSelectedNodeId] = useState<string>("");
   const [connectFromId, setConnectFromId] = useState<string | null>(null);
-  const [providerStatus, setProviderStatus] = useState<ProviderStatusMap | null>(null);
 
   const [aiPrompt, setAiPrompt] = useState("");
   const [architectModel, setArchitectModel] = useState<ConnectedModelId>(DEFAULT_AGENT_MODEL);
@@ -187,9 +188,16 @@ export function WorkflowStudio() {
       setSelectedWfId(initial[0].id);
       setSelectedNodeId(initial[0].nodes[0]?.id ?? "");
     }
-    getAiProviderStatus()
-      .then(setProviderStatus)
-      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    const onSwitchModel = (ev: Event) => {
+      const modelId = (ev as CustomEvent<ConnectedModelId>).detail;
+      if (!modelId) return;
+      setArchitectModel(modelId);
+    };
+    window.addEventListener(SWITCH_MODEL_EVENT, onSwitchModel);
+    return () => window.removeEventListener(SWITCH_MODEL_EVENT, onSwitchModel);
   }, []);
 
   const activeWf = workflows.find((w) => w.id === selectedWfId) ?? workflows[0];
@@ -296,8 +304,14 @@ export function WorkflowStudio() {
         data: { prompt, architectModel, nodeModel: architectModel },
       });
       if ("error" in result) {
+        if (result.errorCode === "CREDITS_EXHAUSTED") {
+          triggerCreditsExhaustedPrompt(result.error, architectModel);
+        }
         toast.error(result.error);
         return;
+      }
+      if (findModel(architectModel)?.tier === "free") {
+        recordFreeCreditUsage(architectModel);
       }
       const created: StudioWorkflow = {
         id: makeId("wf"),
@@ -452,11 +466,12 @@ export function WorkflowStudio() {
             },
           }));
         } else if (node.kind === "AI") {
+          const nodeModel = node.model ?? DEFAULT_AGENT_MODEL;
           const res = await runWorkflowAiNode({
             data: {
               nodeLabel: node.label,
               nodeType: node.type,
-              model: node.model ?? DEFAULT_AGENT_MODEL,
+              model: nodeModel,
               prompt: node.prompt ?? "Analyze the upstream payload and respond with JSON.",
               upstreamInput: upstreamPayload,
             },
@@ -472,8 +487,14 @@ export function WorkflowStudio() {
                 error: res.error,
               },
             }));
+            if (res.errorCode === "CREDITS_EXHAUSTED") {
+              triggerCreditsExhaustedPrompt(res.error, nodeModel);
+            }
             toast.error(`${node.label}: ${res.error}`);
             break;
+          }
+          if (findModel(nodeModel)?.tier === "free") {
+            recordFreeCreditUsage(nodeModel);
           }
           outputs.set(node.id, res.output);
           lastOutput = res.output;
@@ -697,14 +718,7 @@ export function WorkflowStudio() {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {AGENT_MODELS.map((m) => {
-                    const ready = providerStatus ? providerStatus[m.provider] : true;
-                    return (
-                      <SelectItem key={m.id} value={m.id}>
-                        {m.family} · {m.label} {ready ? "" : "(Needs Secret)"}
-                      </SelectItem>
-                    );
-                  })}
+                  <ModelSelectItems />
                 </SelectContent>
               </Select>
               <Button type="submit" disabled={generating}>
@@ -953,11 +967,7 @@ export function WorkflowStudio() {
                               <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
-                              {AGENT_MODELS.map((m) => (
-                                <SelectItem key={m.id} value={m.id}>
-                                  {m.family} · {m.label}
-                                </SelectItem>
-                              ))}
+                              <ModelSelectItems />
                             </SelectContent>
                           </Select>
                         </div>
@@ -1106,6 +1116,7 @@ export function WorkflowStudio() {
           </div>
         ) : null}
       </div>
+      {showCreditPrompt ? <CreditsPrompt showBanner={false} /> : null}
     </div>
   );
 }

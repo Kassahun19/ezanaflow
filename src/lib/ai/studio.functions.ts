@@ -2,7 +2,13 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
 import { DEFAULT_AGENT_MODEL, isConnectedModel, type ConnectedModelId, type ProviderStatusMap } from "../agent-models";
-import { completeText, describeAiFailure, getProviderStatus, type ChatTurn } from "./providers.server";
+import {
+  completeText,
+  describeAiError,
+  getProviderStatus,
+  type AiErrorCode,
+  type ChatTurn,
+} from "./providers.server";
 import type {
   IntegrationCategory,
   WorkflowEdge,
@@ -75,7 +81,10 @@ export const aiBuildAgent = createServerFn({ method: "POST" })
       })
       .parse(d),
   )
-  .handler(async ({ data }): Promise<{ agent: GeneratedAgentPayload } | { error: string }> => {
+  .handler(
+    async ({
+      data,
+    }): Promise<{ agent: GeneratedAgentPayload } | { error: string; errorCode?: AiErrorCode }> => {
     try {
       const reply = await completeText({
         model: data.architectModel,
@@ -110,7 +119,8 @@ export const aiBuildAgent = createServerFn({ method: "POST" })
         },
       };
     } catch (error) {
-      return { error: describeAiFailure(error) };
+      const info = describeAiError(error);
+      return { error: info.message, errorCode: info.code };
     }
   });
 
@@ -183,7 +193,12 @@ export const aiBuildWorkflow = createServerFn({ method: "POST" })
       })
       .parse(d),
   )
-  .handler(async ({ data }): Promise<{ workflow: GeneratedWorkflowPayload } | { error: string }> => {
+  .handler(
+    async ({
+      data,
+    }): Promise<
+      { workflow: GeneratedWorkflowPayload } | { error: string; errorCode?: AiErrorCode }
+    > => {
     try {
       const reply = await completeText({
         model: data.architectModel,
@@ -274,7 +289,8 @@ export const aiBuildWorkflow = createServerFn({ method: "POST" })
         },
       };
     } catch (error) {
-      return { error: describeAiFailure(error) };
+      const info = describeAiError(error);
+      return { error: info.message, errorCode: info.code };
     }
   });
 
@@ -311,7 +327,12 @@ export const aiBuildIntegration = createServerFn({ method: "POST" })
       })
       .parse(d),
   )
-  .handler(async ({ data }): Promise<{ integration: GeneratedIntegrationPayload } | { error: string }> => {
+  .handler(
+    async ({
+      data,
+    }): Promise<
+      { integration: GeneratedIntegrationPayload } | { error: string; errorCode?: AiErrorCode }
+    > => {
     try {
       const reply = await completeText({
         model: data.architectModel,
@@ -362,7 +383,8 @@ export const aiBuildIntegration = createServerFn({ method: "POST" })
         },
       };
     } catch (error) {
-      return { error: describeAiFailure(error) };
+      const info = describeAiError(error);
+      return { error: info.message, errorCode: info.code };
     }
   });
 
@@ -384,7 +406,7 @@ export const runAgentChat = createServerFn({ method: "POST" })
       })
       .parse(d),
   )
-  .handler(async ({ data }): Promise<{ reply: string } | { error: string }> => {
+  .handler(async ({ data }): Promise<{ reply: string } | { error: string; errorCode?: AiErrorCode }> => {
     const sections: string[] = [
       `You are "${data.name}", an AI agent built on EzanaFlow.`,
       `Primary Instructions:\n${data.instructions}`,
@@ -416,7 +438,8 @@ export const runAgentChat = createServerFn({ method: "POST" })
       }
       return { reply };
     } catch (error) {
-      return { error: describeAiFailure(error) };
+      const info = describeAiError(error);
+      return { error: info.message, errorCode: info.code };
     }
   });
 
@@ -432,7 +455,12 @@ export const runWorkflowAiNode = createServerFn({ method: "POST" })
       })
       .parse(d),
   )
-  .handler(async ({ data }): Promise<{ output: string; durationMs: number } | { error: string }> => {
+  .handler(
+    async ({
+      data,
+    }): Promise<
+      { output: string; durationMs: number } | { error: string; errorCode?: AiErrorCode }
+    > => {
     const started = Date.now();
     const system = `You are executing step "${data.nodeLabel}" (type: ${data.nodeType}) inside an EzanaFlow automation workflow.
 Follow the step instruction carefully and return a clean, concise JSON object representing the step output so downstream workflow steps can consume it.`;
@@ -450,7 +478,8 @@ Follow the step instruction carefully and return a clean, concise JSON object re
         durationMs: Date.now() - started,
       };
     } catch (error) {
-      return { error: describeAiFailure(error) };
+      const info = describeAiError(error);
+      return { error: info.message, errorCode: info.code };
     }
   });
 

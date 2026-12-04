@@ -115,7 +115,7 @@ function Index() {
               Agents that follow your rules, not just a prompt
             </h2>
             <p className="mt-4 text-lg text-muted-foreground">
-              Build with Gemini, ChatGPT, Claude, DeepSeek, or Grok, decide which tools the agent may use, and test every reply before publishing.
+              Build with Google Gemini (Free &amp; Paid) or OpenAI ChatGPT, decide which tools the agent may use, and test every reply before publishing.
             </p>
             <Button asChild variant="outline" className="mt-6">
               <Link to="/agents">
@@ -125,7 +125,7 @@ function Index() {
           </div>
           <ul className="grid gap-3 sm:grid-cols-2">
             {[
-              ["Choice of model", "Gemini, ChatGPT, Claude, DeepSeek, or Grok for each agent."],
+              ["Choice of model", "Free and Paid Google Gemini or OpenAI ChatGPT models for each agent."],
               ["Tools", "Let agents call your workflows, Google Workspace, and Chapa."],
               ["Memory", "Keep context across multi-turn conversations."],
               ["Guardrails", "Set explicit limits on policy, facts, and escalation."],

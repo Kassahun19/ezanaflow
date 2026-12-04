@@ -15,7 +15,7 @@ function DashboardWorkflowsPage() {
       <p className="mt-2 mb-8 text-muted-foreground">
         Draw workflows node-by-node or generate entire n8n-compatible graphs with AI.
       </p>
-      <WorkflowStudio />
+      <WorkflowStudio showCreditPrompt={false} />
     </>
   );
 }

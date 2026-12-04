@@ -10,14 +10,14 @@ export const Route = createFileRoute("/agents")({
   head: () =>
     seo(
       "AI Agent Builder — EzanaFlow",
-      "Build AI agents manually or automatically with Gemini, ChatGPT, Claude, DeepSeek, and Grok, and test them live.",
+      "Build AI agents manually or automatically with Free and Paid Google Gemini and OpenAI ChatGPT models.",
     ),
   component: AgentsPage,
 });
 
 const STEPS = [
   ["Describe or draft manually", "Write a one-sentence business brief for AI to generate your agent, or configure every field yourself."],
-  ["Pick your model", "Choose Gemini, ChatGPT, Claude, DeepSeek, or Grok for each assistant."],
+  ["Pick Free or Paid models", "Start with Free Gemini models (Hydrogen, Flash Lite) or switch to Paid Gemini (Neon, Carbon, Argon) and OpenAI ChatGPT (GPT-4.1, GPT-4o mini)."],
   ["Attach tools & knowledge", "Enable Telegram, Gmail, Google Sheets, Chapa, and your own business policies."],
   ["Test live & export", "Chat with your agent in the real-time playground and export portable JSON."],
 ] as const;
@@ -28,7 +28,7 @@ function AgentsPage() {
       <PageHero
         eyebrow="AI Agent Builder"
         title="Build real AI agents manually or with AI"
-        lead="Create customer support, Office Intelligence, and sales agents powered by Gemini, ChatGPT, Claude, DeepSeek, and Grok—and test them live below."
+        lead="Create customer support, Office Intelligence, and sales agents powered by Free and Paid AI models—and test them live below."
       >
         <Button asChild size="lg">
           <Link to="/studio" search={{ tab: "agents" }}>
@@ -82,8 +82,8 @@ function AgentsPage() {
           <FeatureCard icon={<ShieldCheck />} title="Guardrails">
             Set explicit rules and escalation boundaries so every assistant stays on policy.
           </FeatureCard>
-          <FeatureCard icon={<Gauge />} title="Multi-model freedom">
-            Switch between Gemini, ChatGPT, Claude, DeepSeek, and Grok at any time.
+          <FeatureCard icon={<Gauge />} title="Free & Paid models">
+            Switch between Free Gemini models and Paid Gemini or OpenAI ChatGPT models at any time.
           </FeatureCard>
         </div>
       </Section>

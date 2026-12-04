@@ -9,10 +9,12 @@ import {
 } from "@tanstack/react-router";
 import { Bot, LayoutDashboard, LogOut, Plug, Settings, Workflow } from "lucide-react";
 
+import { CreditsPrompt } from "@/components/dashboard/credits-prompt";
 import { Logo } from "@/components/site/logo";
 import { ThemeToggle } from "@/components/site/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
+import { PLANS } from "@/lib/plans";
 import { ROLE_LABELS, workspaceQuery } from "@/lib/workspace";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
@@ -64,6 +66,7 @@ function DashboardLayout() {
   const { data } = useSuspenseQuery(workspaceQuery);
   const queryClient = useQueryClient();
   const navigate = useNavigate();
+  const plan = PLANS.find((p) => p.id === data.organization.plan) ?? PLANS[0]!;
 
   async function signOut() {
     await queryClient.cancelQueries();
@@ -115,6 +118,7 @@ function DashboardLayout() {
           </Button>
         </div>
         <div className="mx-auto max-w-5xl px-4 py-8 sm:px-8 lg:py-12">
+          <CreditsPrompt planId={plan.id} planName={plan.name} />
           <Outlet />
         </div>
       </main>

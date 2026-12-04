@@ -16,6 +16,7 @@ import {
 import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
+import { CreditsPrompt, SWITCH_MODEL_EVENT } from "@/components/dashboard/credits-prompt";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -29,24 +30,26 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
 import {
-  AGENT_MODELS,
   DEFAULT_AGENT_MODEL,
   findModel,
   modelLabel,
   type ConnectedModelId,
-  type ProviderStatusMap,
 } from "@/lib/agent-models";
-import { aiBuildAgent, getAiProviderStatus, runAgentChat } from "@/lib/ai/studio.functions";
+import { aiBuildAgent, runAgentChat } from "@/lib/ai/studio.functions";
 import {
   loadAgentChats,
   loadStudioAgents,
   makeId,
+  recordFreeCreditUsage,
   saveAgentChats,
   saveStudioAgents,
+  triggerCreditsExhaustedPrompt,
 } from "@/lib/studio-store";
 import { AGENT_STARTER_TEMPLATES } from "@/lib/studio-templates";
 import type { AgentMessageItem, StudioAgent } from "@/lib/studio-types";
 import { cn } from "@/lib/utils";
+
+import { ModelSelectItems } from "./model-select-items";
 
 const AVAILABLE_TOOLS = [
   "Telegram Bot",
@@ -70,14 +73,15 @@ const ARCHITECT_IDEAS = [
 export function AgentBuilder({
   organizationId,
   userId,
+  showCreditPrompt = true,
 }: {
   organizationId?: string;
   userId?: string;
+  showCreditPrompt?: boolean;
 }) {
   const [agents, setAgents] = useState<StudioAgent[]>([]);
   const [selectedId, setSelectedId] = useState<string>("");
   const [chats, setChats] = useState<Record<string, AgentMessageItem[]>>({});
-  const [providerStatus, setProviderStatus] = useState<ProviderStatusMap | null>(null);
 
   const [buildMode, setBuildMode] = useState<"ai" | "manual">("ai");
   const [rightTab, setRightTab] = useState<"configure" | "playground" | "json">("configure");
@@ -95,10 +99,25 @@ export function AgentBuilder({
     setAgents(initial);
     setSelectedId((prev) => prev || initial[0]?.id || "");
     setChats(loadAgentChats());
-    getAiProviderStatus()
-      .then(setProviderStatus)
-      .catch(() => {});
   }, []);
+
+  useEffect(() => {
+    const onSwitchModel = (ev: Event) => {
+      const modelId = (ev as CustomEvent<ConnectedModelId>).detail;
+      if (!modelId) return;
+      setArchitectModel(modelId);
+      setAgents((prev) => {
+        if (!selectedId) return prev;
+        const next = prev.map((a) =>
+          a.id === selectedId ? { ...a, model: modelId, updatedAt: new Date().toISOString() } : a,
+        );
+        saveStudioAgents(next);
+        return next;
+      });
+    };
+    window.addEventListener(SWITCH_MODEL_EVENT, onSwitchModel);
+    return () => window.removeEventListener(SWITCH_MODEL_EVENT, onSwitchModel);
+  }, [selectedId]);
 
   useEffect(() => {
     if (!organizationId) return;
@@ -260,8 +279,14 @@ export function AgentBuilder({
         data: { prompt, architectModel, targetModel },
       });
       if ("error" in result) {
+        if (result.errorCode === "CREDITS_EXHAUSTED") {
+          triggerCreditsExhaustedPrompt(result.error, architectModel);
+        }
         toast.error(result.error);
         return;
+      }
+      if (findModel(architectModel)?.tier === "free") {
+        recordFreeCreditUsage(architectModel);
       }
       const created: StudioAgent = {
         id: makeId("agent"),
@@ -331,8 +356,14 @@ export function AgentBuilder({
         },
       });
       if ("error" in result) {
+        if (result.errorCode === "CREDITS_EXHAUSTED") {
+          triggerCreditsExhaustedPrompt(result.error, activeAgent.model);
+        }
         toast.error(result.error);
         return;
+      }
+      if (findModel(activeAgent.model)?.tier === "free") {
+        recordFreeCreditUsage(activeAgent.model);
       }
       const assistantMsg: AgentMessageItem = {
         id: makeId("msg"),
@@ -380,9 +411,6 @@ export function AgentBuilder({
   }
 
   const activeMessages = activeAgent ? chats[activeAgent.id] ?? [] : [];
-  const selectedModelInfo = activeAgent ? findModel(activeAgent.model) : undefined;
-  const selectedProviderReady =
-    selectedModelInfo && providerStatus ? providerStatus[selectedModelInfo.provider] : true;
 
   return (
     <div className="grid gap-6 lg:grid-cols-[290px_minmax(0,1fr)]">
@@ -519,14 +547,7 @@ export function AgentBuilder({
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      {AGENT_MODELS.map((m) => {
-                        const ready = providerStatus ? providerStatus[m.provider] : true;
-                        return (
-                          <SelectItem key={m.id} value={m.id}>
-                            {m.family} · {m.label} {ready ? "" : "(Needs Secret)"}
-                          </SelectItem>
-                        );
-                      })}
+                      <ModelSelectItems />
                     </SelectContent>
                   </Select>
                   <Button type="submit" disabled={generating} className="mt-2 w-full">
@@ -627,7 +648,7 @@ export function AgentBuilder({
                     />
                   </div>
                   <div className="grid gap-1.5">
-                    <Label htmlFor="agent-model">Model (Gemini, ChatGPT, Claude, DeepSeek, Grok)</Label>
+                    <Label htmlFor="agent-model">Model (Free &amp; Paid AI Models)</Label>
                     <Select
                       value={activeAgent.model}
                       onValueChange={(v) => updateActive({ model: v as ConnectedModelId })}
@@ -636,20 +657,9 @@ export function AgentBuilder({
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        {AGENT_MODELS.map((m) => (
-                          <SelectItem key={m.id} value={m.id}>
-                            {m.family} · {m.label}
-                          </SelectItem>
-                        ))}
+                        <ModelSelectItems />
                       </SelectContent>
                     </Select>
-                    {!selectedProviderReady && selectedModelInfo ? (
-                      <p className="text-xs text-warning">
-                        To execute live chats on {selectedModelInfo.family}, set{" "}
-                        <span className="font-mono">{selectedModelInfo.envVar}</span> in Settings &gt; Secrets,
-                        or switch to Gemini 4 Hydrogen.
-                      </p>
-                    ) : null}
                   </div>
                 </div>
 
@@ -864,6 +874,7 @@ export function AgentBuilder({
           </div>
         ) : null}
       </div>
+      {showCreditPrompt ? <CreditsPrompt showBanner={false} /> : null}
     </div>
   );
 }

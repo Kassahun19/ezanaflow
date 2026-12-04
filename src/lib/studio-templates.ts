@@ -26,7 +26,7 @@ export const AGENT_STARTER_TEMPLATES: readonly Omit<StudioAgent, "id" | "updated
     instructions:
       "You are an executive Office Intelligence agent. Help teams draft professional emails in English or Amharic, extract action items from meeting notes, prepare Google Sheets tracker rows, and summarize long policy PDFs into crisp bullet points.",
     greeting: "Hello! Paste a memo, email thread, or meeting transcript and tell me how you want it structured.",
-    model: "anthropic/claude-sonnet-4-5",
+    model: "google/gemini-4-neon",
     status: "active",
     tools: ["Gmail", "Google Sheets", "Google Calendar", "Google Drive"],
     knowledge:

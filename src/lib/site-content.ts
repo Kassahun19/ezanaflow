@@ -9,11 +9,8 @@ export const INTEGRATIONS = [
   { name: "Chapa", group: "Data", detail: "Initialize Ethiopian Birr payments and verify checkout status." },
   { name: "HTTP API", group: "Developer", detail: "Call any service that has a web address." },
   { name: "Webhooks", group: "Developer", detail: "Start a workflow when another system sends an event." },
-  { name: "Google Gemini", group: "AI models", detail: "Use Gemini 4 Hydrogen inside agents, workflows, and auto-builders." },
-  { name: "OpenAI ChatGPT", group: "AI models", detail: "Use GPT-4.1 and GPT-4o mini inside agents and AI steps." },
-  { name: "Anthropic Claude", group: "AI models", detail: "Use Claude Sonnet 4.5 and Haiku 4.5 for nuanced business writing." },
-  { name: "DeepSeek", group: "AI models", detail: "Use DeepSeek V3 and R1 for structured analysis and routing." },
-  { name: "xAI Grok", group: "AI models", detail: "Use Grok 3 and Grok 3 Mini inside agents and workflow pipelines." },
+  { name: "Google Gemini (Free & Paid)", group: "AI models", detail: "Use Free tier Gemini 4 Hydrogen / 3.1 Flash Lite or Paid Gemini 4 Neon, Carbon, and Argon." },
+  { name: "OpenAI ChatGPT (Paid)", group: "AI models", detail: "Use GPT-4.1 and GPT-4o mini inside agents, workflows, and auto-builders." },
 ] as const;
 
 export const NODE_CATEGORIES = [
@@ -61,7 +58,7 @@ export const FAQS = [
   },
   {
     q: "Which AI models can my agents use?",
-    a: "Agents and workflows support Google Gemini, OpenAI ChatGPT, Anthropic Claude, DeepSeek, and xAI Grok, so you can pick the model that fits each job.",
+    a: "Agents and workflows support Google Gemini (Free tier Hydrogen / Flash Lite and Paid tier Neon, Carbon, Argon) and OpenAI ChatGPT (GPT-4.1 and GPT-4o mini).",
   },
   {
     q: "Is my organization's data kept separate?",

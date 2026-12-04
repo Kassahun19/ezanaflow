@@ -72,7 +72,7 @@ function AutomationPage() {
             Send work down different paths with If/Else and Switch steps.
           </FeatureCard>
           <FeatureCard icon={<RefreshCcw />} title="AI & HTTP steps">
-            Run Gemini, ChatGPT, Claude, DeepSeek, or Grok alongside live REST calls.
+            Run Free and Paid Google Gemini or OpenAI ChatGPT models alongside live REST calls.
           </FeatureCard>
           <FeatureCard icon={<TimerReset />} title="Schedules & triggers">
             Start from webhooks, Telegram bots, schedules, or manual test payloads.

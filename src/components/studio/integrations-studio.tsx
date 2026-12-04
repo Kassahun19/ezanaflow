@@ -11,6 +11,7 @@ import {
 import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
+import { CreditsPrompt, SWITCH_MODEL_EVENT } from "@/components/dashboard/credits-prompt";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -23,23 +24,25 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import {
-  AGENT_MODELS,
   DEFAULT_AGENT_MODEL,
+  findModel,
   type ConnectedModelId,
-  type ProviderStatusMap,
 } from "@/lib/agent-models";
 import {
   aiBuildIntegration,
-  getAiProviderStatus,
   testHttpIntegration,
 } from "@/lib/ai/studio.functions";
 import {
   loadStudioIntegrations,
   makeId,
+  recordFreeCreditUsage,
   saveStudioIntegrations,
+  triggerCreditsExhaustedPrompt,
 } from "@/lib/studio-store";
 import type { IntegrationCategory, StudioIntegration } from "@/lib/studio-types";
 import { cn } from "@/lib/utils";
+
+import { ModelSelectItems } from "./model-select-items";
 
 const INTEGRATION_IDEAS = [
   "Connect WhatsApp Cloud API to send order confirmation messages to customers.",
@@ -47,10 +50,9 @@ const INTEGRATION_IDEAS = [
   "Connect an open currency exchange REST API using GET to read live ETB rates.",
 ] as const;
 
-export function IntegrationsStudio() {
+export function IntegrationsStudio({ showCreditPrompt = true }: { showCreditPrompt?: boolean } = {}) {
   const [integrations, setIntegrations] = useState<StudioIntegration[]>([]);
   const [selectedId, setSelectedId] = useState<string>("");
-  const [providerStatus, setProviderStatus] = useState<ProviderStatusMap | null>(null);
 
   const [aiPrompt, setAiPrompt] = useState("");
   const [architectModel, setArchitectModel] = useState<ConnectedModelId>(DEFAULT_AGENT_MODEL);
@@ -62,9 +64,15 @@ export function IntegrationsStudio() {
     const initial = loadStudioIntegrations();
     setIntegrations(initial);
     setSelectedId((prev) => prev || initial[0]?.id || "");
-    getAiProviderStatus()
-      .then(setProviderStatus)
-      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    const onSwitchModel = (ev: Event) => {
+      const modelId = (ev as CustomEvent<ConnectedModelId>).detail;
+      if (modelId) setArchitectModel(modelId);
+    };
+    window.addEventListener(SWITCH_MODEL_EVENT, onSwitchModel);
+    return () => window.removeEventListener(SWITCH_MODEL_EVENT, onSwitchModel);
   }, []);
 
   const active = integrations.find((i) => i.id === selectedId) ?? integrations[0];
@@ -125,8 +133,14 @@ export function IntegrationsStudio() {
     try {
       const res = await aiBuildIntegration({ data: { prompt, architectModel } });
       if ("error" in res) {
+        if (res.errorCode === "CREDITS_EXHAUSTED") {
+          triggerCreditsExhaustedPrompt(res.error, architectModel);
+        }
         toast.error(res.error);
         return;
+      }
+      if (findModel(architectModel)?.tier === "free") {
+        recordFreeCreditUsage(architectModel);
       }
       const created: StudioIntegration = {
         id: makeId("int"),
@@ -258,14 +272,7 @@ export function IntegrationsStudio() {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {AGENT_MODELS.map((m) => {
-                    const ready = providerStatus ? providerStatus[m.provider] : true;
-                    return (
-                      <SelectItem key={m.id} value={m.id}>
-                        {m.family} · {m.label} {ready ? "" : "(Needs Secret)"}
-                      </SelectItem>
-                    );
-                  })}
+                  <ModelSelectItems />
                 </SelectContent>
               </Select>
               <Button type="submit" disabled={generating}>
@@ -430,6 +437,7 @@ export function IntegrationsStudio() {
           </div>
         ) : null}
       </div>
+      {showCreditPrompt ? <CreditsPrompt showBanner={false} /> : null}
     </div>
   );
 }

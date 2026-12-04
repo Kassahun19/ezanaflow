@@ -10,12 +10,129 @@ import type {
   StudioWorkflow,
 } from "./studio-types";
 
+import { DAILY_AGENT_MESSAGES } from "./plans";
+
 const STORAGE_KEYS = {
   agents: "ezanaflow:studio:agents:v1",
   workflows: "ezanaflow:studio:workflows:v1",
   integrations: "ezanaflow:studio:integrations:v1",
   chats: "ezanaflow:studio:chats:v1",
+  credits: "ezanaflow:studio:credits:v1",
 } as const;
+
+export const CREDITS_CHANGED_EVENT = "ezanaflow:credits-changed";
+export const CREDITS_EXHAUSTED_EVENT = "ezanaflow:credits-exhausted";
+
+export type FreeCreditsState = {
+  dateUtc: string;
+  used: number;
+  limit: number;
+  upstreamExhausted: boolean;
+  lastErrorMessage?: string;
+  lastModelId?: string;
+};
+
+function todayUtc(): string {
+  return new Date().toISOString().slice(0, 10);
+}
+
+export function loadFreeCreditsState(): FreeCreditsState {
+  const today = todayUtc();
+  if (typeof window === "undefined") {
+    return { dateUtc: today, used: 0, limit: DAILY_AGENT_MESSAGES, upstreamExhausted: false };
+  }
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEYS.credits);
+    if (!raw) {
+      const initial: FreeCreditsState = {
+        dateUtc: today,
+        used: 0,
+        limit: DAILY_AGENT_MESSAGES,
+        upstreamExhausted: false,
+      };
+      window.localStorage.setItem(STORAGE_KEYS.credits, JSON.stringify(initial));
+      return initial;
+    }
+    const parsed = JSON.parse(raw) as Partial<FreeCreditsState>;
+    if (parsed.dateUtc !== today) {
+      const reset: FreeCreditsState = {
+        dateUtc: today,
+        used: 0,
+        limit: DAILY_AGENT_MESSAGES,
+        upstreamExhausted: false,
+      };
+      window.localStorage.setItem(STORAGE_KEYS.credits, JSON.stringify(reset));
+      return reset;
+    }
+    return {
+      dateUtc: today,
+      used: typeof parsed.used === "number" ? parsed.used : 0,
+      limit: typeof parsed.limit === "number" ? parsed.limit : DAILY_AGENT_MESSAGES,
+      upstreamExhausted: Boolean(parsed.upstreamExhausted),
+      ...(parsed.lastErrorMessage ? { lastErrorMessage: parsed.lastErrorMessage } : {}),
+      ...(parsed.lastModelId ? { lastModelId: parsed.lastModelId } : {}),
+    };
+  } catch {
+    return { dateUtc: today, used: 0, limit: DAILY_AGENT_MESSAGES, upstreamExhausted: false };
+  }
+}
+
+function saveFreeCreditsState(state: FreeCreditsState): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(STORAGE_KEYS.credits, JSON.stringify(state));
+    window.dispatchEvent(new CustomEvent(CREDITS_CHANGED_EVENT, { detail: state }));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+export function recordFreeCreditUsage(modelId: string): FreeCreditsState {
+  const prev = loadFreeCreditsState();
+  const next: FreeCreditsState = {
+    ...prev,
+    used: Math.min(prev.limit, prev.used + 1),
+    lastModelId: modelId,
+  };
+  saveFreeCreditsState(next);
+  if (next.used >= next.limit && typeof window !== "undefined") {
+    window.dispatchEvent(
+      new CustomEvent(CREDITS_EXHAUSTED_EVENT, {
+        detail: {
+          reason: "Your workspace reached its daily free AI credit limit. Switch to a Paid plan or another model to continue.",
+          modelId,
+        },
+      }),
+    );
+  }
+  return next;
+}
+
+export function triggerCreditsExhaustedPrompt(reason: string, modelId?: string): void {
+  const prev = loadFreeCreditsState();
+  const next: FreeCreditsState = {
+    ...prev,
+    upstreamExhausted: true,
+    lastErrorMessage: reason,
+    ...(modelId ? { lastModelId: modelId } : {}),
+  };
+  saveFreeCreditsState(next);
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(
+      new CustomEvent(CREDITS_EXHAUSTED_EVENT, { detail: { reason, modelId } }),
+    );
+  }
+}
+
+export function clearUpstreamExhaustedFlag(): void {
+  const prev = loadFreeCreditsState();
+  saveFreeCreditsState({
+    dateUtc: prev.dateUtc,
+    used: prev.used,
+    limit: prev.limit,
+    upstreamExhausted: false,
+  });
+}
 
 export function makeId(prefix = "id"): string {
   if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {

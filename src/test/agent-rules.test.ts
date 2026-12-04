@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { AGENT_MODELS, isConnectedModel } from "@/lib/agent-models";
+import { AGENT_MODELS, FREE_MODELS, PAID_MODELS, isConnectedModel } from "@/lib/agent-models";
 import { agentFormSchema, canBuildAgents, canTurnOnAgent, parseAgentDraft } from "@/lib/agent-rules";
 
 describe("active agent limit per plan", () => {
@@ -31,13 +31,17 @@ describe("who can build agents", () => {
 });
 
 describe("agent models", () => {
-  it("offers Gemini, ChatGPT, Claude, DeepSeek, and Grok", () => {
+  it("offers both Free and Paid AI models across Gemini and OpenAI ChatGPT", () => {
     const connected = new Set(AGENT_MODELS.filter((m) => m.connected).map((m) => m.family));
-    expect([...connected].sort()).toEqual(["ChatGPT", "Claude", "DeepSeek", "Gemini", "Grok"]);
+    expect([...connected].sort()).toEqual(["ChatGPT", "Gemini"]);
+    expect(FREE_MODELS.length).toBeGreaterThanOrEqual(2);
+    expect(PAID_MODELS.length).toBeGreaterThanOrEqual(4);
   });
-  it("supports DeepSeek and Grok models and rejects unknown model ids", () => {
-    expect(isConnectedModel("deepseek/deepseek-chat")).toBe(true);
-    expect(isConnectedModel("xai/grok-3")).toBe(true);
+  it("supports Free and Paid Gemini and OpenAI model IDs and rejects unknown model ids", () => {
+    expect(isConnectedModel("google/gemini-4-hydrogen")).toBe(true);
+    expect(isConnectedModel("google/gemini-4-neon")).toBe(true);
+    expect(isConnectedModel("openai/gpt-4.1")).toBe(true);
+    expect(isConnectedModel("openai/gpt-4o-mini")).toBe(true);
     expect(isConnectedModel("unknown/model")).toBe(false);
     const form = { name: "A", description: "", instructions: "Help.", greeting: "", model: "unknown/model" };
     expect(agentFormSchema.safeParse(form).success).toBe(false);
