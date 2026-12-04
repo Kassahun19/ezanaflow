@@ -31,14 +31,15 @@ describe("who can build agents", () => {
 });
 
 describe("agent models", () => {
-  it("offers Gemini, ChatGPT and Claude as connected", () => {
+  it("offers Gemini, ChatGPT, Claude, DeepSeek, and Grok", () => {
     const connected = new Set(AGENT_MODELS.filter((m) => m.connected).map((m) => m.family));
-    expect([...connected].sort()).toEqual(["ChatGPT", "Claude", "Gemini"]);
+    expect([...connected].sort()).toEqual(["ChatGPT", "Claude", "DeepSeek", "Gemini", "Grok"]);
   });
-  it("refuses DeepSeek and Grok until they are connected", () => {
-    expect(isConnectedModel("deepseek")).toBe(false);
-    expect(isConnectedModel("grok")).toBe(false);
-    const form = { name: "A", description: "", instructions: "Help.", greeting: "", model: "grok" };
+  it("supports DeepSeek and Grok models and rejects unknown model ids", () => {
+    expect(isConnectedModel("deepseek/deepseek-chat")).toBe(true);
+    expect(isConnectedModel("xai/grok-3")).toBe(true);
+    expect(isConnectedModel("unknown/model")).toBe(false);
+    const form = { name: "A", description: "", instructions: "Help.", greeting: "", model: "unknown/model" };
     expect(agentFormSchema.safeParse(form).success).toBe(false);
   });
 });

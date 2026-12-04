@@ -17,6 +17,9 @@ export function SiteFooter() {
         </div>
         <nav aria-label="Product" className="flex flex-col gap-3">
           <h2 className="text-sm font-semibold">Product</h2>
+          <Link to="/studio" className={linkClass}>
+            AI Studio
+          </Link>
           <Link to="/features" className={linkClass}>
             Features
           </Link>

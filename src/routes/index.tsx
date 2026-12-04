@@ -53,8 +53,8 @@ function Index() {
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Button asChild size="lg">
-              <Link to="/register">
-                Start free <ArrowRight className="size-4" />
+              <Link to="/studio">
+                Open AI Studio <ArrowRight className="size-4" />
               </Link>
             </Button>
             <Button
@@ -62,6 +62,14 @@ function Index() {
               size="lg"
               variant="outline"
               className="border-navy-border bg-transparent text-navy-foreground hover:bg-navy-soft hover:text-navy-foreground"
+            >
+              <Link to="/register">Start free</Link>
+            </Button>
+            <Button
+              asChild
+              size="lg"
+              variant="ghost"
+              className="text-navy-muted hover:bg-navy-soft hover:text-navy-foreground"
             >
               <Link to="/pricing">See pricing</Link>
             </Button>
@@ -79,23 +87,22 @@ function Index() {
       >
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           <FeatureCard icon={<Workflow />} title="Visual workflow studio">
-            Drag steps onto a canvas, connect them, test, and publish a version you can trust.
+            Drag steps onto a canvas or generate an entire n8n-compatible flow from plain English.
           </FeatureCard>
           <FeatureCard icon={<Bot />} title="AI agents">
-            Give an agent instructions, tools and limits, then try it in a playground before it
-            goes live.
+            Create agents manually or with AI, connect tools and knowledge, and chat live in the playground.
           </FeatureCard>
           <FeatureCard icon={<BookOpenText />} title="Knowledge from your files">
-            Upload documents so agents answer from your own material instead of guessing.
+            Attach business policies, FAQs, and handbooks so agents answer from your own material.
           </FeatureCard>
           <FeatureCard icon={<Plug />} title="Integrations">
-            Connect Telegram, Gmail, Google Sheets, databases and any service with a web address.
+            Connect Telegram, Gmail, Google Sheets, Chapa, databases and any service with a web address.
           </FeatureCard>
           <FeatureCard icon={<Users />} title="Team workspaces">
             Invite colleagues with roles, from viewer to owner, and keep each organization apart.
           </FeatureCard>
           <FeatureCard icon={<BarChart3 />} title="Usage you can see">
-            Track runs, failures and AI credits so costs never come as a surprise.
+            Track runs, step latencies and model choices so costs never come as a surprise.
           </FeatureCard>
         </div>
       </Section>
@@ -108,21 +115,20 @@ function Index() {
               Agents that follow your rules, not just a prompt
             </h2>
             <p className="mt-4 text-lg text-muted-foreground">
-              Choose the model, decide which tools the agent may use, and set limits on what it
-              can spend.
+              Build with Gemini, ChatGPT, Claude, DeepSeek, or Grok, decide which tools the agent may use, and test every reply before publishing.
             </p>
             <Button asChild variant="outline" className="mt-6">
               <Link to="/agents">
-                Explore the agent builder <ArrowRight className="size-4" />
+                Open the agent builder <ArrowRight className="size-4" />
               </Link>
             </Button>
           </div>
           <ul className="grid gap-3 sm:grid-cols-2">
             {[
-              ["Choice of model", "Gemini, OpenAI or Claude for each agent."],
-              ["Tools", "Let agents call your workflows and services."],
-              ["Memory", "Keep context across a conversation."],
-              ["Guardrails", "Set limits on steps, tokens and spend."],
+              ["Choice of model", "Gemini, ChatGPT, Claude, DeepSeek, or Grok for each agent."],
+              ["Tools", "Let agents call your workflows, Google Workspace, and Chapa."],
+              ["Memory", "Keep context across multi-turn conversations."],
+              ["Guardrails", "Set explicit limits on policy, facts, and escalation."],
             ].map(([title, body]) => (
               <li key={title} className="rounded-2xl border border-border bg-card p-5 shadow-soft">
                 <ShieldCheck className="size-5 text-brand-violet" />
@@ -137,21 +143,19 @@ function Index() {
       <Section
         eyebrow="Integrations"
         title="Works with the tools your team already uses"
-        lead="Start with the essentials and reach anything else through HTTP and webhooks."
+        lead="Start with the essentials and generate custom REST or webhook connectors with AI."
       >
-        <ul className="flex flex-wrap gap-2.5">
-          {INTEGRATIONS.map((item) => (
-            <li
-              key={item.name}
-              className="rounded-full border border-border bg-card px-4 py-2 text-sm font-medium shadow-soft"
-            >
-              {item.name}
-            </li>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {INTEGRATIONS.slice(0, 8).map((item) => (
+            <div key={item.name} className="rounded-xl border border-border bg-card px-4 py-3 shadow-soft">
+              <p className="text-sm font-semibold">{item.name}</p>
+              <p className="mt-0.5 text-xs text-muted-foreground">{item.group}</p>
+            </div>
           ))}
-        </ul>
+        </div>
         <Button asChild variant="link" className="mt-6 px-0">
           <Link to="/integrations">
-            See all integrations <ArrowRight className="size-4" />
+            Open Integrations Studio <ArrowRight className="size-4" />
           </Link>
         </Button>
       </Section>

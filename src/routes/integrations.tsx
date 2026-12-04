@@ -1,6 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { ArrowRight } from "lucide-react";
 
 import { CtaBand, PageHero, Section, SiteLayout } from "@/components/site/site-layout";
+import { IntegrationsStudio } from "@/components/studio/integrations-studio";
 import { Button } from "@/components/ui/button";
 import { seo } from "@/lib/seo";
 import { INTEGRATIONS } from "@/lib/site-content";
@@ -9,7 +11,7 @@ export const Route = createFileRoute("/integrations")({
   head: () =>
     seo(
       "Integrations — EzanaFlow",
-      "Connect Telegram, WhatsApp Business, Gmail, Google Sheets, databases, AI models and any HTTP service.",
+      "Generate and test Telegram, WhatsApp Business, Gmail, Google Sheets, Chapa, AI model, and HTTP integrations.",
     ),
   component: IntegrationsPage,
 });
@@ -21,14 +23,25 @@ function IntegrationsPage() {
     <SiteLayout>
       <PageHero
         eyebrow="Integrations"
-        title="Connect the services your work depends on"
-        lead="Each connection is set up once, tested, and then reused across your workflows and agents."
+        title="Generate and test connectors with AI"
+        lead="Set up Telegram, Google Workspace, Chapa payments, AI models, and REST APIs—test live requests right in the studio."
       >
         <Button asChild size="lg">
-          <Link to="/register">Start free</Link>
+          <Link to="/studio" search={{ tab: "integrations" }}>
+            Open Integrations Studio <ArrowRight className="size-4" />
+          </Link>
         </Button>
       </PageHero>
-      <Section>
+
+      <Section
+        eyebrow="Connector Builder"
+        title="Build and test live endpoints"
+        lead="Describe any API or webhook to generate headers and payload templates with AI, then run a real request."
+      >
+        <IntegrationsStudio />
+      </Section>
+
+      <Section className="bg-secondary/60" eyebrow="Directory" title="Supported services & AI models">
         <div className="space-y-12">
           {GROUPS.map((group) => (
             <div key={group}>

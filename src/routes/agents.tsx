@@ -1,7 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Brain, Gauge, ListChecks, MessagesSquare, ShieldCheck, Wrench } from "lucide-react";
+import { ArrowRight, Brain, Gauge, ListChecks, MessagesSquare, ShieldCheck, Wrench } from "lucide-react";
 
 import { CtaBand, FeatureCard, PageHero, Section, SiteLayout } from "@/components/site/site-layout";
+import { AgentBuilder } from "@/components/studio/agent-builder";
 import { Button } from "@/components/ui/button";
 import { seo } from "@/lib/seo";
 
@@ -9,16 +10,16 @@ export const Route = createFileRoute("/agents")({
   head: () =>
     seo(
       "AI Agent Builder — EzanaFlow",
-      "Design AI agents with instructions, tools, memory and guardrails, and test them before they go live.",
+      "Build AI agents manually or automatically with Gemini, ChatGPT, Claude, DeepSeek, and Grok, and test them live.",
     ),
   component: AgentsPage,
 });
 
 const STEPS = [
-  ["Describe the job", "Name the agent and write its instructions in plain language."],
-  ["Pick a model", "Choose Gemini, OpenAI or Claude and set limits that fit your budget."],
-  ["Add tools and knowledge", "Connect workflows, services and documents the agent may use."],
-  ["Test, then publish", "Try real questions in the playground before anyone else sees it."],
+  ["Describe or draft manually", "Write a one-sentence business brief for AI to generate your agent, or configure every field yourself."],
+  ["Pick your model", "Choose Gemini, ChatGPT, Claude, DeepSeek, or Grok for each assistant."],
+  ["Attach tools & knowledge", "Enable Telegram, Gmail, Google Sheets, Chapa, and your own business policies."],
+  ["Test live & export", "Chat with your agent in the real-time playground and export portable JSON."],
 ] as const;
 
 function AgentsPage() {
@@ -26,43 +27,63 @@ function AgentsPage() {
     <SiteLayout>
       <PageHero
         eyebrow="AI Agent Builder"
-        title="Give your team an assistant that knows your work"
-        lead="Build agents that answer, decide and act using your own documents and tools, within limits you set."
+        title="Build real AI agents manually or with AI"
+        lead="Create customer support, Office Intelligence, and sales agents powered by Gemini, ChatGPT, Claude, DeepSeek, and Grok—and test them live below."
       >
         <Button asChild size="lg">
-          <Link to="/register">Build your first agent</Link>
+          <Link to="/studio" search={{ tab: "agents" }}>
+            Open full AI Studio <ArrowRight className="size-4" />
+          </Link>
+        </Button>
+        <Button
+          asChild
+          size="lg"
+          variant="outline"
+          className="border-navy-border bg-transparent text-navy-foreground hover:bg-navy-soft hover:text-navy-foreground"
+        >
+          <Link to="/register">Save to workspace</Link>
         </Button>
       </PageHero>
-      <Section eyebrow="How it works" title="From idea to working agent in four steps">
+
+      <Section
+        eyebrow="Interactive Builder"
+        title="Create, configure, and chat with your agent right now"
+        lead="Use Build with AI to generate instructions, tools, and knowledge automatically, or switch to Manual Builder."
+      >
+        <AgentBuilder />
+      </Section>
+
+      <Section className="bg-secondary/60" eyebrow="How it works" title="From idea to working agent in four steps">
         <ol className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {STEPS.map(([title, body], i) => (
             <li key={title} className="rounded-2xl border border-border bg-card p-6 shadow-soft">
-              <p className="eyebrow text-brand-violet">Step {i + 1}</p>
+              <p className="eyebrow text-brand-violet">0{i + 1}</p>
               <h3 className="mt-3 text-lg font-semibold">{title}</h3>
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{body}</p>
             </li>
           ))}
         </ol>
       </Section>
-      <Section className="bg-secondary/60" eyebrow="Capabilities" title="What an agent can do">
+
+      <Section eyebrow="Capabilities" title="What an agent can do">
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           <FeatureCard icon={<Wrench />} title="Use tools">
-            Call workflows and connected services to look things up or take action.
+            Connect Telegram, WhatsApp, Gmail, Google Sheets, databases, and Chapa payment checks.
           </FeatureCard>
           <FeatureCard icon={<Brain />} title="Remember context">
-            Keep track of the conversation so people do not repeat themselves.
+            Keep track of the conversation so customers and teammates do not repeat themselves.
           </FeatureCard>
-          <FeatureCard icon={<MessagesSquare />} title="Playground and history">
-            Chat with the agent while you build and review past conversations.
+          <FeatureCard icon={<MessagesSquare />} title="Live playground">
+            Test real multi-turn conversations against your instructions and knowledge base.
           </FeatureCard>
           <FeatureCard icon={<ListChecks />} title="Structured answers">
-            Ask for answers in a fixed shape so the next step can rely on them.
+            Return clean JSON outputs that downstream workflow steps can route and act on.
           </FeatureCard>
           <FeatureCard icon={<ShieldCheck />} title="Guardrails">
-            Limit steps, tokens and topics so the agent stays on task.
+            Set explicit rules and escalation boundaries so every assistant stays on policy.
           </FeatureCard>
-          <FeatureCard icon={<Gauge />} title="Cost tracking">
-            Every AI request records the model and tokens used against your credits.
+          <FeatureCard icon={<Gauge />} title="Multi-model freedom">
+            Switch between Gemini, ChatGPT, Claude, DeepSeek, and Grok at any time.
           </FeatureCard>
         </div>
       </Section>

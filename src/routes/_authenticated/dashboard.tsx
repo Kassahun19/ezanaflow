@@ -7,7 +7,7 @@ import {
   useRouter,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { LayoutDashboard, LogOut, Settings } from "lucide-react";
+import { Bot, LayoutDashboard, LogOut, Plug, Settings, Workflow } from "lucide-react";
 
 import { Logo } from "@/components/site/logo";
 import { ThemeToggle } from "@/components/site/theme-toggle";
@@ -32,6 +32,9 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
 
 const NAV = [
   { to: "/dashboard", label: "Overview", icon: LayoutDashboard, exact: true },
+  { to: "/dashboard/agents", label: "AI Agents", icon: Bot, exact: false },
+  { to: "/dashboard/workflows", label: "Workflows", icon: Workflow, exact: false },
+  { to: "/dashboard/integrations", label: "Integrations", icon: Plug, exact: false },
   { to: "/dashboard/settings", label: "Settings", icon: Settings, exact: false },
 ] as const;
 

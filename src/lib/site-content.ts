@@ -1,4 +1,4 @@
-// Product facts shared by the public pages, taken from the product brief.
+// Product facts shared by the public pages.
 export const INTEGRATIONS = [
   { name: "Telegram", group: "Messaging", detail: "Receive messages with a bot and reply automatically." },
   { name: "WhatsApp Business", group: "Messaging", detail: "Answer customers on the channel they already use." },
@@ -6,11 +6,14 @@ export const INTEGRATIONS = [
   { name: "Google Sheets", group: "Data", detail: "Add rows, look up values and keep sheets up to date." },
   { name: "MySQL", group: "Data", detail: "Query and update your own MySQL database." },
   { name: "PostgreSQL", group: "Data", detail: "Query and update your own PostgreSQL database." },
+  { name: "Chapa", group: "Data", detail: "Initialize Ethiopian Birr payments and verify checkout status." },
   { name: "HTTP API", group: "Developer", detail: "Call any service that has a web address." },
   { name: "Webhooks", group: "Developer", detail: "Start a workflow when another system sends an event." },
-  { name: "Google Gemini", group: "AI models", detail: "Use Gemini models inside agents and AI steps." },
-  { name: "OpenAI", group: "AI models", detail: "Use OpenAI models inside agents and AI steps." },
-  { name: "Anthropic Claude", group: "AI models", detail: "Use Claude models inside agents and AI steps." },
+  { name: "Google Gemini", group: "AI models", detail: "Use Gemini 4 Hydrogen inside agents, workflows, and auto-builders." },
+  { name: "OpenAI ChatGPT", group: "AI models", detail: "Use GPT-4.1 and GPT-4o mini inside agents and AI steps." },
+  { name: "Anthropic Claude", group: "AI models", detail: "Use Claude Sonnet 4.5 and Haiku 4.5 for nuanced business writing." },
+  { name: "DeepSeek", group: "AI models", detail: "Use DeepSeek V3 and R1 for structured analysis and routing." },
+  { name: "xAI Grok", group: "AI models", detail: "Use Grok 3 and Grok 3 Mini inside agents and workflow pipelines." },
 ] as const;
 
 export const NODE_CATEGORIES = [
@@ -34,8 +37,8 @@ export const USE_CASES = [
     body: "Every order message is read, sorted and written to Google Sheets without retyping.",
   },
   {
-    title: "Answers from course material",
-    body: "Schools upload handbooks and notes so students can ask questions and get sourced answers.",
+    title: "Office Intelligence for Gmail & Sheets",
+    body: "Summarize memos, extract action items, and draft polite replies across Google Workspace.",
   },
   {
     title: "Scheduled reports",
@@ -46,7 +49,7 @@ export const USE_CASES = [
 export const FAQS = [
   {
     q: "Do I need to know how to code?",
-    a: "No. You build by placing steps on a canvas and connecting them. Developers can add JavaScript and custom API steps when they want more control.",
+    a: "No. You can describe what you want in plain language and let AI generate the agent, workflow, or integration—or customize steps visually on the canvas.",
   },
   {
     q: "Are prices really in Birr?",
@@ -58,7 +61,7 @@ export const FAQS = [
   },
   {
     q: "Which AI models can my agents use?",
-    a: "Agents are designed to work with Google Gemini, OpenAI and Anthropic Claude, so you can pick the model that fits each job.",
+    a: "Agents and workflows support Google Gemini, OpenAI ChatGPT, Anthropic Claude, DeepSeek, and xAI Grok, so you can pick the model that fits each job.",
   },
   {
     q: "Is my organization's data kept separate?",

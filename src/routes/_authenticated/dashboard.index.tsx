@@ -1,24 +1,39 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Bot, CreditCard, ShieldCheck, Users, Workflow } from "lucide-react";
-import type { ReactNode } from "react";
+import { ArrowRight, Bot, CreditCard, Plug, ShieldCheck, Users, Workflow } from "lucide-react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
 import { PLANS, formatCount, formatEtb } from "@/lib/plans";
+import {
+  loadStudioAgents,
+  loadStudioIntegrations,
+  loadStudioWorkflows,
+} from "@/lib/studio-store";
 import { ROLE_LABELS, workspaceQuery } from "@/lib/workspace";
 
 export const Route = createFileRoute("/_authenticated/dashboard/")({
   component: OverviewPage,
 });
 
-function StatCard({ icon, label, value, note }: { icon: ReactNode; label: string; value: string; note: string }) {
+function StatCard({
+  icon,
+  label,
+  value,
+  note,
+}: {
+  icon: ReactNode;
+  label: string;
+  value: string;
+  note: string;
+}) {
   return (
     <div className="rounded-2xl border border-border bg-card p-5 shadow-soft">
       <div className="flex items-center gap-2 text-sm text-muted-foreground [&_svg]:size-4">
         {icon}
         {label}
       </div>
-      <p className="mt-3 font-display text-2xl font-semibold tracking-tight">{value}</p>
+      <p className="mt-3 font-display text-2xl font-semibold tracking-tight tabular-nums">{value}</p>
       <p className="mt-1 text-xs text-muted-foreground">{note}</p>
     </div>
   );
@@ -28,6 +43,15 @@ function OverviewPage() {
   const { data } = useSuspenseQuery(workspaceQuery);
   const plan = PLANS.find((p) => p.id === data.organization.plan) ?? PLANS[0]!;
   const firstName = data.fullName.split(" ")[0] || "there";
+
+  const [counts, setCounts] = useState({ agents: 0, workflows: 0, integrations: 0 });
+  useEffect(() => {
+    setCounts({
+      agents: loadStudioAgents().length,
+      workflows: loadStudioWorkflows().length,
+      integrations: loadStudioIntegrations().length,
+    });
+  }, []);
 
   return (
     <>
@@ -58,32 +82,65 @@ function OverviewPage() {
         />
       </div>
 
-      <h2 className="mt-12 text-xl font-semibold">Your plan includes</h2>
-      <div className="mt-4 grid gap-4 sm:grid-cols-2">
-        <StatCard
-          icon={<Bot />}
-          label="Active agents allowed"
-          value={plan.activeAgents === null ? "Custom" : formatCount(plan.activeAgents)}
-          note="The agent builder is not open yet"
-        />
-        <StatCard
-          icon={<Workflow />}
-          label="Workflow executions each month"
-          value={plan.workflowExecutions === null ? "Custom" : formatCount(plan.workflowExecutions)}
-          note="The workflow studio is not open yet"
-        />
-      </div>
+      <h2 className="mt-12 text-xl font-semibold">Workspace Studio</h2>
+      <div className="mt-4 grid gap-4 sm:grid-cols-3">
+        <div className="flex flex-col justify-between rounded-2xl border border-border bg-card p-5 shadow-soft">
+          <div>
+            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+              <Bot className="size-4 text-primary" /> AI Agents
+            </div>
+            <p className="mt-3 font-display text-2xl font-semibold tabular-nums">
+              {formatCount(counts.agents)}
+            </p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Plan cap: {plan.activeAgents === null ? "Custom" : `${formatCount(plan.activeAgents)} active`}
+            </p>
+          </div>
+          <Button asChild size="sm" variant="outline" className="mt-4 justify-between">
+            <Link to="/dashboard/agents">
+              Open Agent Builder <ArrowRight className="size-3.5" />
+            </Link>
+          </Button>
+        </div>
 
-      <div className="mt-12 rounded-2xl border border-dashed border-border bg-card p-8 text-center">
-        <Workflow className="mx-auto size-8 text-brand-violet" />
-        <h2 className="mt-4 text-lg font-semibold">Nothing to show yet</h2>
-        <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
-          Your workflows, agents and run history will appear here once the workflow studio
-          opens. For now you can set up your profile and workspace name.
-        </p>
-        <Button asChild variant="outline" className="mt-6">
-          <Link to="/dashboard/settings">Open settings</Link>
-        </Button>
+        <div className="flex flex-col justify-between rounded-2xl border border-border bg-card p-5 shadow-soft">
+          <div>
+            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+              <Workflow className="size-4 text-primary" /> Workflows
+            </div>
+            <p className="mt-3 font-display text-2xl font-semibold tabular-nums">
+              {formatCount(counts.workflows)}
+            </p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Monthly limit:{" "}
+              {plan.workflowExecutions === null ? "Custom" : `${formatCount(plan.workflowExecutions)} runs`}
+            </p>
+          </div>
+          <Button asChild size="sm" variant="outline" className="mt-4 justify-between">
+            <Link to="/dashboard/workflows">
+              Open Workflow Studio <ArrowRight className="size-3.5" />
+            </Link>
+          </Button>
+        </div>
+
+        <div className="flex flex-col justify-between rounded-2xl border border-border bg-card p-5 shadow-soft">
+          <div>
+            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+              <Plug className="size-4 text-primary" /> Integrations
+            </div>
+            <p className="mt-3 font-display text-2xl font-semibold tabular-nums">
+              {formatCount(counts.integrations)}
+            </p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Telegram, Google Workspace, Chapa &amp; REST APIs
+            </p>
+          </div>
+          <Button asChild size="sm" variant="outline" className="mt-4 justify-between">
+            <Link to="/dashboard/integrations">
+              Open Integrations <ArrowRight className="size-3.5" />
+            </Link>
+          </Button>
+        </div>
       </div>
     </>
   );

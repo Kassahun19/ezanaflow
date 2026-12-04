@@ -1,61 +1,103 @@
-// The one list of AI models agents can run on. The product never talks to a model
-// directly: everything goes through src/lib/ai/providers.server.ts using these ids.
+export type ModelFamily = "Gemini" | "ChatGPT" | "Claude" | "DeepSeek" | "Grok";
+export type ProviderKey = "gemini" | "openai" | "anthropic" | "deepseek" | "xai";
+
 export type AgentModel = {
   id: string;
-  family: "ChatGPT" | "Gemini" | "Claude" | "DeepSeek" | "Grok";
+  family: ModelFamily;
+  provider: ProviderKey;
   label: string;
   note: string;
   connected: boolean;
+  envVar: string;
 };
 
 export const AGENT_MODELS = [
   {
-    id: "google/gemini-3.8-flash",
+    id: "google/gemini-4-hydrogen",
     family: "Gemini",
-    label: "Gemini 3.8 Flash",
-    note: "Google. Quick replies for everyday questions.",
+    provider: "gemini",
+    label: "Gemini 4 Hydrogen",
+    note: "Google. Fast, reliable reasoning for agents, workflows, and multilingual chat.",
     connected: true,
+    envVar: "GEMINI_API_KEY",
   },
   {
-    id: "openai/gpt-6-astra",
+    id: "openai/gpt-4.1",
     family: "ChatGPT",
-    label: "GPT-6 Astra",
-    note: "OpenAI, the model behind ChatGPT. Careful, well-reasoned answers.",
+    provider: "openai",
+    label: "GPT-4.1",
+    note: "OpenAI. Flagship instruction following, structured JSON, and tool calling.",
     connected: true,
+    envVar: "OPENAI_API_KEY",
   },
   {
-    id: "anthropic/claude-sonnet-5-5",
+    id: "openai/gpt-4o-mini",
+    family: "ChatGPT",
+    provider: "openai",
+    label: "GPT-4o mini",
+    note: "OpenAI. Low-latency replies for high-volume support and routing.",
+    connected: true,
+    envVar: "OPENAI_API_KEY",
+  },
+  {
+    id: "anthropic/claude-sonnet-4-5",
     family: "Claude",
-    label: "Claude Sonnet 5.5",
-    note: "Anthropic. Strong at long, detailed writing.",
+    provider: "anthropic",
+    label: "Claude Sonnet 4.5",
+    note: "Anthropic. Nuanced writing, policy analysis, and multi-step agent tasks.",
     connected: true,
+    envVar: "ANTHROPIC_API_KEY",
   },
   {
-    id: "anthropic/claude-haiku-5-5",
+    id: "anthropic/claude-haiku-4-5",
     family: "Claude",
-    label: "Claude Haiku 5.5",
-    note: "Anthropic. Short, fast answers.",
+    provider: "anthropic",
+    label: "Claude Haiku 4.5",
+    note: "Anthropic. Crisp, fast responses for classification and triage.",
     connected: true,
+    envVar: "ANTHROPIC_API_KEY",
   },
   {
-    id: "deepseek",
+    id: "deepseek/deepseek-chat",
     family: "DeepSeek",
-    label: "DeepSeek",
-    note: "Not connected yet. Needs a DeepSeek key.",
-    connected: false,
+    provider: "deepseek",
+    label: "DeepSeek V3",
+    note: "DeepSeek. Cost-efficient general reasoning and workflow data mapping.",
+    connected: true,
+    envVar: "DEEPSEEK_API_KEY",
   },
   {
-    id: "grok",
+    id: "deepseek/deepseek-reasoner",
+    family: "DeepSeek",
+    provider: "deepseek",
+    label: "DeepSeek R1",
+    note: "DeepSeek. Step-by-step analytical reasoning for complex business rules.",
+    connected: true,
+    envVar: "DEEPSEEK_API_KEY",
+  },
+  {
+    id: "xai/grok-3",
     family: "Grok",
-    label: "Grok",
-    note: "Not connected yet. Needs an xAI key.",
-    connected: false,
+    provider: "xai",
+    label: "Grok 3",
+    note: "xAI. Direct, fast operational intelligence and real-time analysis.",
+    connected: true,
+    envVar: "XAI_API_KEY",
+  },
+  {
+    id: "xai/grok-3-mini",
+    family: "Grok",
+    provider: "xai",
+    label: "Grok 3 Mini",
+    note: "xAI. Lightweight fast reasoning for quick automation steps.",
+    connected: true,
+    envVar: "XAI_API_KEY",
   },
 ] as const satisfies readonly AgentModel[];
 
-export type ConnectedModelId = Extract<(typeof AGENT_MODELS)[number], { connected: true }>["id"];
+export type ConnectedModelId = (typeof AGENT_MODELS)[number]["id"];
 
-export const DEFAULT_AGENT_MODEL: ConnectedModelId = "google/gemini-3.8-flash";
+export const DEFAULT_AGENT_MODEL: ConnectedModelId = "google/gemini-4-hydrogen";
 
 export function findModel(id: string): AgentModel | undefined {
   return AGENT_MODELS.find((m) => m.id === id);
@@ -69,3 +111,5 @@ export function modelLabel(id: string): string {
   const model = findModel(id);
   return model ? `${model.family} · ${model.label}` : id;
 }
+
+export type ProviderStatusMap = Record<ProviderKey, boolean>;
