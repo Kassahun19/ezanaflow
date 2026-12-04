@@ -61,3 +61,7 @@ export function formatCount(value: number): string {
 export function formatEtb(amount: number): string {
   return `ETB ${formatCount(amount)}`;
 }
+
+// Messages all agents in one workspace may answer per day (UTC), on every plan, so AI
+// usage is never unlimited. Moves to the admin-editable table with the other limits.
+export const DAILY_AGENT_MESSAGES = 100;
