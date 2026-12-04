@@ -9,7 +9,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { seo } from "@/lib/seo";
 
 export const Route = createFileRoute("/forgot-password")({
-  head: () => seo("Reset your password — EzanaFlow", "Get a link to choose a new EzanaFlow password."),
+  head: () =>
+    seo("Reset your password — EzanaFlow", "Get a link to choose a new EzanaFlow password."),
   component: ForgotPasswordPage,
 });
 
@@ -45,7 +46,10 @@ function ForgotPasswordPage() {
       }
     >
       {sent ? (
-        <p role="status" className="rounded-xl border border-border bg-card p-4 text-sm shadow-soft">
+        <p
+          role="status"
+          className="rounded-xl border border-border bg-card p-4 text-sm shadow-soft"
+        >
           If an account exists for {email.trim()}, a reset link is on its way.
         </p>
       ) : (

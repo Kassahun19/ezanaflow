@@ -25,12 +25,7 @@ export type AgentMessageItem = {
 };
 
 export type WorkflowNodeKind =
-  | "Trigger"
-  | "AI"
-  | "Logic"
-  | "Communication"
-  | "Integration"
-  | "Data";
+  "Trigger" | "AI" | "Logic" | "Communication" | "Integration" | "Data";
 
 export type WorkflowNodeType =
   | "manual_trigger"
@@ -94,7 +89,8 @@ export type NodeExecutionResult = {
   error?: string;
 };
 
-export type IntegrationCategory = "Messaging" | "Workspace" | "AI Models" | "Data & Payments" | "Developer";
+export type IntegrationCategory =
+  "Messaging" | "Workspace" | "AI Models" | "Data & Payments" | "Developer";
 
 export type StudioIntegration = {
   id: string;

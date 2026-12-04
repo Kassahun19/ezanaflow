@@ -24,7 +24,8 @@ export const workspaceQuery = queryOptions({
     if (membership.error) throw membership.error;
     if (profile.error) throw profile.error;
     const organization = membership.data?.organizations;
-    if (!membership.data || !organization) throw new Error("No workspace was found for this account.");
+    if (!membership.data || !organization)
+      throw new Error("No workspace was found for this account.");
 
     const members = await supabase
       .from("organization_members")

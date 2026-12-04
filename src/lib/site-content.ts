@@ -1,25 +1,73 @@
 // Product facts shared by the public pages.
 export const INTEGRATIONS = [
-  { name: "Telegram", group: "Messaging", detail: "Receive messages with a bot and reply automatically." },
-  { name: "WhatsApp Business", group: "Messaging", detail: "Answer customers on the channel they already use." },
+  {
+    name: "Telegram",
+    group: "Messaging",
+    detail: "Receive messages with a bot and reply automatically.",
+  },
+  {
+    name: "WhatsApp Business",
+    group: "Messaging",
+    detail: "Answer customers on the channel they already use.",
+  },
   { name: "Gmail", group: "Messaging", detail: "Send and read email as a step in any workflow." },
-  { name: "Google Sheets", group: "Data", detail: "Add rows, look up values and keep sheets up to date." },
+  {
+    name: "Google Sheets",
+    group: "Data",
+    detail: "Add rows, look up values and keep sheets up to date.",
+  },
   { name: "MySQL", group: "Data", detail: "Query and update your own MySQL database." },
   { name: "PostgreSQL", group: "Data", detail: "Query and update your own PostgreSQL database." },
-  { name: "Chapa", group: "Data", detail: "Initialize Ethiopian Birr payments and verify checkout status." },
+  {
+    name: "Chapa",
+    group: "Data",
+    detail: "Initialize Ethiopian Birr payments and verify checkout status.",
+  },
   { name: "HTTP API", group: "Developer", detail: "Call any service that has a web address." },
-  { name: "Webhooks", group: "Developer", detail: "Start a workflow when another system sends an event." },
-  { name: "Google Gemini (Free & Paid)", group: "AI models", detail: "Use Free tier Gemini 4 Hydrogen / 3.1 Flash Lite or Paid Gemini 4 Neon, Carbon, and Argon." },
-  { name: "OpenAI ChatGPT (Paid)", group: "AI models", detail: "Use GPT-4.1 and GPT-4o mini inside agents, workflows, and auto-builders." },
+  {
+    name: "Webhooks",
+    group: "Developer",
+    detail: "Start a workflow when another system sends an event.",
+  },
+  {
+    name: "Google Gemini (Free)",
+    group: "AI models",
+    detail: "Use Free Gemini API Key models: Gemini 4 Hydrogen and Gemini 3.1 Flash Lite.",
+  },
+  {
+    name: "OpenAI ChatGPT",
+    group: "AI models",
+    detail: "Use GPT-4o mini and GPT-4.1 inside agents, workflows, and auto-builders.",
+  },
 ] as const;
 
 export const NODE_CATEGORIES = [
   { name: "Triggers", nodes: ["Manual", "Webhook", "Schedule", "Telegram", "API"] },
-  { name: "AI", nodes: ["AI Agent", "LLM", "Prompt", "Text Classifier", "Summarizer", "Embeddings", "Tool Calling"] },
-  { name: "Logic", nodes: ["If/Else", "Switch", "Merge", "Loop", "Filter", "Wait", "Error Handler"] },
-  { name: "Data", nodes: ["Set Variable", "Transform Data", "JSON Parser", "Text Formatter", "Data Mapper"] },
+  {
+    name: "AI",
+    nodes: [
+      "AI Agent",
+      "LLM",
+      "Prompt",
+      "Text Classifier",
+      "Summarizer",
+      "Embeddings",
+      "Tool Calling",
+    ],
+  },
+  {
+    name: "Logic",
+    nodes: ["If/Else", "Switch", "Merge", "Loop", "Filter", "Wait", "Error Handler"],
+  },
+  {
+    name: "Data",
+    nodes: ["Set Variable", "Transform Data", "JSON Parser", "Text Formatter", "Data Mapper"],
+  },
   { name: "Communication", nodes: ["Telegram Message", "Gmail", "WhatsApp Business"] },
-  { name: "Integration", nodes: ["HTTP Request", "REST API", "MySQL", "PostgreSQL", "Google Sheets"] },
+  {
+    name: "Integration",
+    nodes: ["HTTP Request", "REST API", "MySQL", "PostgreSQL", "Google Sheets"],
+  },
   { name: "Storage", nodes: ["Upload File", "Retrieve Document", "Search Knowledge Base"] },
   { name: "Developer", nodes: ["JavaScript Code", "Custom API", "Webhook Response"] },
 ] as const;
@@ -58,7 +106,7 @@ export const FAQS = [
   },
   {
     q: "Which AI models can my agents use?",
-    a: "Agents and workflows support Google Gemini (Free tier Hydrogen / Flash Lite and Paid tier Neon, Carbon, Argon) and OpenAI ChatGPT (GPT-4.1 and GPT-4o mini).",
+    a: "Agents and workflows support Free Google Gemini models (Gemini 4 Hydrogen and Gemini 3.1 Flash Lite) and OpenAI ChatGPT (GPT-4o mini and GPT-4.1).",
   },
   {
     q: "Is my organization's data kept separate?",

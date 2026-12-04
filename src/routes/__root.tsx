@@ -87,10 +87,21 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "EzanaFlow — AI agents and workflow automation, priced in Birr" },
-      { name: "description", content: "EzanaFlow lets teams in Ethiopia build AI agents and automate work visually, with plans priced in Ethiopian Birr." },
+      {
+        name: "description",
+        content:
+          "EzanaFlow lets teams in Ethiopia build AI agents and automate work visually, with plans priced in Ethiopian Birr.",
+      },
       { name: "author", content: "EzanaFlow" },
-      { property: "og:title", content: "EzanaFlow — AI agents and workflow automation, priced in Birr" },
-      { property: "og:description", content: "EzanaFlow lets teams in Ethiopia build AI agents and automate work visually, with plans priced in Ethiopian Birr." },
+      {
+        property: "og:title",
+        content: "EzanaFlow — AI agents and workflow automation, priced in Birr",
+      },
+      {
+        property: "og:description",
+        content:
+          "EzanaFlow lets teams in Ethiopia build AI agents and automate work visually, with plans priced in Ethiopian Birr.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

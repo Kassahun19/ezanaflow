@@ -28,12 +28,7 @@ import { CreditsPrompt, SWITCH_MODEL_EVENT } from "@/components/dashboard/credit
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Select, SelectContent, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import {
   DEFAULT_AGENT_MODEL,
@@ -41,11 +36,8 @@ import {
   modelLabel,
   type ConnectedModelId,
 } from "@/lib/agent-models";
-import {
-  aiBuildWorkflow,
-  runWorkflowAiNode,
-  testHttpIntegration,
-} from "@/lib/ai/studio.functions";
+import { aiBuildWorkflow, runWorkflowAiNode, testHttpIntegration } from "@/lib/ai/studio.functions";
+import { getAuthHeaders } from "@/lib/credentials-client";
 import {
   exportWorkflowToN8nJson,
   loadStudioWorkflows,
@@ -63,9 +55,11 @@ import type {
   WorkflowNodeKind,
   WorkflowNodeType,
 } from "@/lib/studio-types";
+import { useWorkspaceAiConfig } from "@/lib/use-workspace-ai-config";
 import { cn } from "@/lib/utils";
 
 import { ModelSelectItems } from "./model-select-items";
+import { ProviderConfigNotice } from "./provider-config-notice";
 
 const NODE_PALETTE: readonly {
   type: WorkflowNodeType;
@@ -164,7 +158,14 @@ function topologicalOrder(nodes: WorkflowNode[], edges: WorkflowEdge[]): Workflo
   return ordered;
 }
 
-export function WorkflowStudio({ showCreditPrompt = true }: { showCreditPrompt?: boolean } = {}) {
+export function WorkflowStudio({
+  organizationId,
+  showCreditPrompt = true,
+}: {
+  organizationId?: string;
+  showCreditPrompt?: boolean;
+} = {}) {
+  const aiConfig = useWorkspaceAiConfig(organizationId);
   const [workflows, setWorkflows] = useState<StudioWorkflow[]>([]);
   const [selectedWfId, setSelectedWfId] = useState<string>("");
   const [selectedNodeId, setSelectedNodeId] = useState<string>("");
@@ -180,6 +181,26 @@ export function WorkflowStudio({ showCreditPrompt = true }: { showCreditPrompt?:
 
   const canvasRef = useRef<HTMLDivElement>(null);
   const dragState = useRef<{ id: string; moved: boolean } | null>(null);
+
+  useEffect(() => {
+    if (!aiConfig.isWorkspaceScoped || aiConfig.isLoading) return;
+    if (!aiConfig.canSelectModel(architectModel)) {
+      setArchitectModel(aiConfig.defaultModel);
+    } else if (
+      aiConfig.defaultModel &&
+      architectModel === DEFAULT_AGENT_MODEL &&
+      !aiConfig.geminiConfigured
+    ) {
+      setArchitectModel(aiConfig.defaultModel);
+    }
+  }, [
+    aiConfig.isWorkspaceScoped,
+    aiConfig.isLoading,
+    aiConfig.defaultModel,
+    aiConfig.geminiConfigured,
+    aiConfig,
+    architectModel,
+  ]);
 
   useEffect(() => {
     const initial = loadStudioWorkflows();
@@ -232,7 +253,8 @@ export function WorkflowStudio({ showCreditPrompt = true }: { showCreditPrompt?:
       description: "Custom multi-step workflow.",
       status: "draft",
       triggerType: "Webhook",
-      sampleInput: '{\n  "customer": "Dawit",\n  "message": "Requesting product quote for 20 units"\n}',
+      sampleInput:
+        '{\n  "customer": "Dawit",\n  "message": "Requesting product quote for 20 units"\n}',
       nodes: [
         {
           id: "n1",
@@ -298,10 +320,22 @@ export function WorkflowStudio({ showCreditPrompt = true }: { showCreditPrompt?:
       toast.error("Describe the automation you want to build.");
       return;
     }
+    const validationErr = aiConfig.validateBeforeRun(architectModel);
+    if (validationErr) {
+      toast.error(validationErr);
+      return;
+    }
     setGenerating(true);
     try {
+      const headers = await getAuthHeaders();
       const result = await aiBuildWorkflow({
-        data: { prompt, architectModel, nodeModel: architectModel },
+        data: {
+          prompt,
+          architectModel,
+          nodeModel: architectModel,
+          organizationId: aiConfig.organizationId,
+        },
+        headers,
       });
       if ("error" in result) {
         if (result.errorCode === "CREDITS_EXHAUSTED") {
@@ -349,8 +383,10 @@ export function WorkflowStudio({ showCreditPrompt = true }: { showCreditPrompt?:
       label: item.label,
       x: Math.min(86, 16 + (count % 4) * 22),
       y: count % 2 === 0 ? 35 : 68,
-      ...(item.kind === "AI" ? { model: DEFAULT_AGENT_MODEL, prompt: "Process the incoming payload and return JSON." } : {}),
-      ...(item.type === "if_else" ? { condition: "priority == \"high\"" } : {}),
+      ...(item.kind === "AI"
+        ? { model: DEFAULT_AGENT_MODEL, prompt: "Process the incoming payload and return JSON." }
+        : {}),
+      ...(item.type === "if_else" ? { condition: 'priority == "high"' } : {}),
       ...(item.type === "http_request" ? { endpoint: "https://httpbin.org/post" } : {}),
       settings: { Step: item.label },
     };
@@ -445,9 +481,7 @@ export function WorkflowStudio({ showCreditPrompt = true }: { showCreditPrompt?:
 
       const parentEdges = activeWf.edges.filter((e) => e.to === node.id);
       const upstreamPayload =
-        parentEdges.length > 0
-          ? outputs.get(parentEdges[0]!.from) ?? lastOutput
-          : lastOutput;
+        parentEdges.length > 0 ? (outputs.get(parentEdges[0]!.from) ?? lastOutput) : lastOutput;
 
       const t0 = Date.now();
       try {
@@ -466,7 +500,23 @@ export function WorkflowStudio({ showCreditPrompt = true }: { showCreditPrompt?:
             },
           }));
         } else if (node.kind === "AI") {
-          const nodeModel = node.model ?? DEFAULT_AGENT_MODEL;
+          const nodeModel = node.model ?? aiConfig.defaultModel ?? DEFAULT_AGENT_MODEL;
+          const validationErr = aiConfig.validateBeforeRun(nodeModel);
+          if (validationErr) {
+            setResults((prev) => ({
+              ...prev,
+              [node.id]: {
+                nodeId: node.id,
+                label: node.label,
+                status: "error",
+                durationMs: Date.now() - t0,
+                error: validationErr,
+              },
+            }));
+            toast.error(`${node.label}: ${validationErr}`);
+            break;
+          }
+          const headers = await getAuthHeaders();
           const res = await runWorkflowAiNode({
             data: {
               nodeLabel: node.label,
@@ -474,7 +524,9 @@ export function WorkflowStudio({ showCreditPrompt = true }: { showCreditPrompt?:
               model: nodeModel,
               prompt: node.prompt ?? "Analyze the upstream payload and respond with JSON.",
               upstreamInput: upstreamPayload,
+              organizationId: aiConfig.organizationId,
             },
+            headers,
           });
           if ("error" in res) {
             setResults((prev) => ({
@@ -530,7 +582,11 @@ export function WorkflowStudio({ showCreditPrompt = true }: { showCreditPrompt?:
               },
             }));
           } else {
-            const out = JSON.stringify({ status: res.status, body: res.body.slice(0, 600) }, null, 2);
+            const out = JSON.stringify(
+              { status: res.status, body: res.body.slice(0, 600) },
+              null,
+              2,
+            );
             outputs.set(node.id, out);
             lastOutput = out;
             setResults((prev) => ({
@@ -548,7 +604,11 @@ export function WorkflowStudio({ showCreditPrompt = true }: { showCreditPrompt?:
           await new Promise((r) => setTimeout(r, 150));
           const cond = node.condition ?? "true";
           const matched = !upstreamPayload.toLowerCase().includes('"false"');
-          const out = JSON.stringify({ condition: cond, branch: matched ? "true" : "false" }, null, 2);
+          const out = JSON.stringify(
+            { condition: cond, branch: matched ? "true" : "false" },
+            null,
+            2,
+          );
           outputs.set(node.id, upstreamPayload);
           setResults((prev) => ({
             ...prev,
@@ -679,7 +739,9 @@ export function WorkflowStudio({ showCreditPrompt = true }: { showCreditPrompt?:
                 className="w-full rounded-lg border border-border bg-background px-3 py-2 text-left text-xs transition-colors hover:border-primary"
               >
                 <span className="block font-medium">{tpl.name}</span>
-                <span className="mt-0.5 block truncate text-muted-foreground">{tpl.triggerType}</span>
+                <span className="mt-0.5 block truncate text-muted-foreground">
+                  {tpl.triggerType}
+                </span>
               </button>
             ))}
           </div>
@@ -687,6 +749,7 @@ export function WorkflowStudio({ showCreditPrompt = true }: { showCreditPrompt?:
       </aside>
 
       <div className="space-y-6">
+        <ProviderConfigNotice aiConfig={aiConfig} />
         <form
           onSubmit={handleAiBuildWorkflow}
           className="rounded-2xl border border-border bg-card p-5 shadow-soft"
@@ -697,7 +760,8 @@ export function WorkflowStudio({ showCreditPrompt = true }: { showCreditPrompt?:
                 <Sparkles className="size-4 text-primary" /> AI Workflow Auto-Builder
               </h2>
               <p className="text-xs text-muted-foreground">
-                Describe any business process and generate an n8n-style workflow graph automatically.
+                Describe any business process and generate an n8n-style workflow graph using your
+                configured AI credentials.
               </p>
             </div>
           </div>
@@ -718,7 +782,12 @@ export function WorkflowStudio({ showCreditPrompt = true }: { showCreditPrompt?:
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <ModelSelectItems />
+                  <ModelSelectItems
+                    configuredProviders={
+                      aiConfig.isWorkspaceScoped ? aiConfig.configuredProviders : undefined
+                    }
+                    dynamicModelsByProvider={aiConfig.dynamicModelsByProvider}
+                  />
                 </SelectContent>
               </Select>
               <Button type="submit" disabled={generating}>
@@ -768,9 +837,7 @@ export function WorkflowStudio({ showCreditPrompt = true }: { showCreditPrompt?:
                     type="button"
                     size="sm"
                     variant={connectFromId ? "secondary" : "outline"}
-                    onClick={() =>
-                      setConnectFromId(connectFromId ? null : activeNode.id)
-                    }
+                    onClick={() => setConnectFromId(connectFromId ? null : activeNode.id)}
                     className="whitespace-nowrap shrink-0"
                   >
                     <Link2 className="size-3.5" />
@@ -793,7 +860,11 @@ export function WorkflowStudio({ showCreditPrompt = true }: { showCreditPrompt?:
                   disabled={running}
                   className="whitespace-nowrap shrink-0"
                 >
-                  {running ? <Loader2 className="size-4 animate-spin" /> : <Play className="size-4" />}
+                  {running ? (
+                    <Loader2 className="size-4 animate-spin" />
+                  ) : (
+                    <Play className="size-4" />
+                  )}
                   {running ? "Running…" : "Execute Workflow"}
                 </Button>
               </div>
@@ -967,7 +1038,14 @@ export function WorkflowStudio({ showCreditPrompt = true }: { showCreditPrompt?:
                               <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
-                              <ModelSelectItems />
+                              <ModelSelectItems
+                                configuredProviders={
+                                  aiConfig.isWorkspaceScoped
+                                    ? aiConfig.configuredProviders
+                                    : undefined
+                                }
+                                dynamicModelsByProvider={aiConfig.dynamicModelsByProvider}
+                              />
                             </SelectContent>
                           </Select>
                         </div>
@@ -1024,7 +1102,9 @@ export function WorkflowStudio({ showCreditPrompt = true }: { showCreditPrompt?:
                       </div>
                     ) : null}
 
-                    {activeWf.edges.some((e) => e.from === activeNode.id || e.to === activeNode.id) ? (
+                    {activeWf.edges.some(
+                      (e) => e.from === activeNode.id || e.to === activeNode.id,
+                    ) ? (
                       <div className="space-y-1.5 border-t border-border pt-3">
                         <p className="text-xs font-medium text-muted-foreground">Connections</p>
                         {activeWf.edges
@@ -1070,7 +1150,9 @@ export function WorkflowStudio({ showCreditPrompt = true }: { showCreditPrompt?:
                     </div>
 
                     <div className="space-y-2 border-t border-border pt-3">
-                      <p className="text-xs font-semibold text-muted-foreground">Execution Output</p>
+                      <p className="text-xs font-semibold text-muted-foreground">
+                        Execution Output
+                      </p>
                       {Object.values(results).length === 0 ? (
                         <p className="text-xs text-muted-foreground">
                           Click Execute Workflow to run each step with real AI node evaluation.

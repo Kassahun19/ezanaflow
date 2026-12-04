@@ -188,15 +188,15 @@ export function WorkflowPreview() {
                   style={{ left: `${node.x}%`, top: `${node.y}%` }}
                   className={cn(
                     "absolute flex w-36 -translate-x-1/2 -translate-y-1/2 items-center gap-2 rounded-xl border bg-card p-2.5 text-left shadow-soft transition-all duration-200 hover:-translate-y-[55%] focus-visible:outline-2 focus-visible:outline-ring",
-                    selected === node.id ? "border-primary ring-3 ring-primary/20" : "border-border",
+                    selected === node.id
+                      ? "border-primary ring-3 ring-primary/20"
+                      : "border-border",
                   )}
                 >
                   <span
                     className={cn(
                       "flex size-8 shrink-0 items-center justify-center rounded-lg [&_svg]:size-4",
-                      state === "done"
-                        ? "bg-success/15 text-success"
-                        : "bg-accent text-primary",
+                      state === "done" ? "bg-success/15 text-success" : "bg-accent text-primary",
                     )}
                   >
                     {state === "running" ? (

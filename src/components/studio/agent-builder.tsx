@@ -36,6 +36,7 @@ import {
   type ConnectedModelId,
 } from "@/lib/agent-models";
 import { aiBuildAgent, runAgentChat } from "@/lib/ai/studio.functions";
+import { getAuthHeaders } from "@/lib/credentials-client";
 import {
   loadAgentChats,
   loadStudioAgents,
@@ -47,9 +48,11 @@ import {
 } from "@/lib/studio-store";
 import { AGENT_STARTER_TEMPLATES } from "@/lib/studio-templates";
 import type { AgentMessageItem, StudioAgent } from "@/lib/studio-types";
+import { useWorkspaceAiConfig } from "@/lib/use-workspace-ai-config";
 import { cn } from "@/lib/utils";
 
 import { ModelSelectItems } from "./model-select-items";
+import { ProviderConfigNotice } from "./provider-config-notice";
 
 const AVAILABLE_TOOLS = [
   "Telegram Bot",
@@ -79,6 +82,7 @@ export function AgentBuilder({
   userId?: string;
   showCreditPrompt?: boolean;
 }) {
+  const aiConfig = useWorkspaceAiConfig(organizationId);
   const [agents, setAgents] = useState<StudioAgent[]>([]);
   const [selectedId, setSelectedId] = useState<string>("");
   const [chats, setChats] = useState<Record<string, AgentMessageItem[]>>({});
@@ -93,6 +97,26 @@ export function AgentBuilder({
   const [chatInput, setChatInput] = useState("");
   const [chatBusy, setChatBusy] = useState(false);
   const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    if (!aiConfig.isWorkspaceScoped || aiConfig.isLoading) return;
+    if (!aiConfig.canSelectModel(architectModel)) {
+      setArchitectModel(aiConfig.defaultModel);
+    } else if (
+      aiConfig.defaultModel &&
+      architectModel === DEFAULT_AGENT_MODEL &&
+      !aiConfig.geminiConfigured
+    ) {
+      setArchitectModel(aiConfig.defaultModel);
+    }
+  }, [
+    aiConfig.isWorkspaceScoped,
+    aiConfig.isLoading,
+    aiConfig.defaultModel,
+    aiConfig.geminiConfigured,
+    aiConfig,
+    architectModel,
+  ]);
 
   useEffect(() => {
     const initial = loadStudioAgents();
@@ -272,11 +296,23 @@ export function AgentBuilder({
       toast.error("Describe what your agent should do in a sentence or two.");
       return;
     }
+    const validationErr = aiConfig.validateBeforeRun(architectModel);
+    if (validationErr) {
+      toast.error(validationErr);
+      return;
+    }
     setGenerating(true);
     try {
-      const targetModel = activeAgent?.model ?? DEFAULT_AGENT_MODEL;
+      const targetModel = activeAgent?.model ?? architectModel;
+      const headers = await getAuthHeaders();
       const result = await aiBuildAgent({
-        data: { prompt, architectModel, targetModel },
+        data: {
+          prompt,
+          architectModel,
+          targetModel,
+          organizationId: aiConfig.organizationId,
+        },
+        headers,
       });
       if ("error" in result) {
         if (result.errorCode === "CREDITS_EXHAUSTED") {
@@ -341,8 +377,15 @@ export function AgentBuilder({
     saveAgentChats(nextChats);
     if (!textToSend) setChatInput("");
 
+    const validationErr = aiConfig.validateBeforeRun(activeAgent.model);
+    if (validationErr) {
+      toast.error(validationErr);
+      return;
+    }
+
     setChatBusy(true);
     try {
+      const headers = await getAuthHeaders();
       const result = await runAgentChat({
         data: {
           name: activeAgent.name,
@@ -353,7 +396,9 @@ export function AgentBuilder({
           guardrails: activeAgent.guardrails,
           turns: currentHistory.slice(-16).map((m) => ({ role: m.role, content: m.content })),
           message: text,
+          organizationId: aiConfig.organizationId,
         },
+        headers,
       });
       if ("error" in result) {
         if (result.errorCode === "CREDITS_EXHAUSTED") {
@@ -410,7 +455,7 @@ export function AgentBuilder({
     setTimeout(() => setCopied(false), 1800);
   }
 
-  const activeMessages = activeAgent ? chats[activeAgent.id] ?? [] : [];
+  const activeMessages = activeAgent ? (chats[activeAgent.id] ?? []) : [];
 
   return (
     <div className="grid gap-6 lg:grid-cols-[290px_minmax(0,1fr)]">
@@ -480,7 +525,9 @@ export function AgentBuilder({
                 className="w-full rounded-lg border border-border bg-background px-3 py-2 text-left text-xs transition-colors hover:border-primary"
               >
                 <span className="block font-medium">{tpl.name}</span>
-                <span className="mt-0.5 block truncate text-muted-foreground">{tpl.description}</span>
+                <span className="mt-0.5 block truncate text-muted-foreground">
+                  {tpl.description}
+                </span>
               </button>
             ))}
           </div>
@@ -488,6 +535,7 @@ export function AgentBuilder({
       </aside>
 
       <div className="space-y-6">
+        <ProviderConfigNotice aiConfig={aiConfig} />
         <div className="rounded-2xl border border-border bg-card p-5 shadow-soft">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
             <div>
@@ -547,7 +595,12 @@ export function AgentBuilder({
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <ModelSelectItems />
+                      <ModelSelectItems
+                        configuredProviders={
+                          aiConfig.isWorkspaceScoped ? aiConfig.configuredProviders : undefined
+                        }
+                        dynamicModelsByProvider={aiConfig.dynamicModelsByProvider}
+                      />
                     </SelectContent>
                   </Select>
                   <Button type="submit" disabled={generating} className="mt-2 w-full">
@@ -579,7 +632,8 @@ export function AgentBuilder({
           ) : (
             <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
               <p className="text-sm text-muted-foreground">
-                Edit every instruction, model, tool, knowledge snippet, and guardrail below, or start a fresh agent.
+                Edit every instruction, model, tool, knowledge snippet, and guardrail below, or
+                start a fresh agent.
               </p>
               <Button variant="outline" size="sm" onClick={createBlankAgent}>
                 <Plus className="size-4" /> Create blank agent
@@ -657,7 +711,12 @@ export function AgentBuilder({
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        <ModelSelectItems />
+                        <ModelSelectItems
+                          configuredProviders={
+                            aiConfig.isWorkspaceScoped ? aiConfig.configuredProviders : undefined
+                          }
+                          dynamicModelsByProvider={aiConfig.dynamicModelsByProvider}
+                        />
                       </SelectContent>
                     </Select>
                   </div>
@@ -751,7 +810,9 @@ export function AgentBuilder({
                 </div>
 
                 <div className="grid gap-1.5">
-                  <Label htmlFor="agent-knowledge">Business Knowledge Base (FAQs, prices, policies)</Label>
+                  <Label htmlFor="agent-knowledge">
+                    Business Knowledge Base (FAQs, prices, policies)
+                  </Label>
                   <Textarea
                     id="agent-knowledge"
                     rows={4}
@@ -775,7 +836,10 @@ export function AgentBuilder({
               <div className="flex flex-col p-5">
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                   <p className="text-xs text-muted-foreground">
-                    Live execution using <span className="font-medium text-foreground">{modelLabel(activeAgent.model)}</span>
+                    Live execution using{" "}
+                    <span className="font-medium text-foreground">
+                      {modelLabel(activeAgent.model)}
+                    </span>
                   </p>
                   <Button variant="outline" size="sm" onClick={clearPlayground}>
                     <RotateCcw className="size-3.5" /> Reset chat

@@ -18,7 +18,9 @@ import { PLANS } from "@/lib/plans";
 import { ROLE_LABELS, workspaceQuery } from "@/lib/workspace";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
-  head: () => ({ meta: [{ title: "Dashboard — EzanaFlow" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({
+    meta: [{ title: "Dashboard — EzanaFlow" }, { name: "robots", content: "noindex" }],
+  }),
   loader: ({ context }) => context.queryClient.ensureQueryData(workspaceQuery),
   component: DashboardLayout,
   errorComponent: DashboardError,
@@ -89,7 +91,10 @@ function DashboardLayout() {
           <p className="truncate text-sm font-semibold">{data.organization.name}</p>
           <p className="text-xs text-muted-foreground">{ROLE_LABELS[data.role]}</p>
         </div>
-        <nav aria-label="Dashboard" className="flex gap-1 overflow-x-auto p-4 lg:flex-1 lg:flex-col">
+        <nav
+          aria-label="Dashboard"
+          className="flex gap-1 overflow-x-auto p-4 lg:flex-1 lg:flex-col"
+        >
           {NAV.map((item) => (
             <Link
               key={item.to}

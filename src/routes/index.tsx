@@ -48,8 +48,8 @@ function Index() {
             AI agents and automations, <span className="text-brand-gradient">priced in Birr.</span>
           </h1>
           <p className="mt-6 max-w-2xl text-lg text-navy-muted">
-            EzanaFlow lets you draw how work should happen, add an AI agent where it helps, and
-            let it run. No programming needed to start.
+            EzanaFlow lets you draw how work should happen, add an AI agent where it helps, and let
+            it run. No programming needed to start.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Button asChild size="lg">
@@ -90,13 +90,15 @@ function Index() {
             Drag steps onto a canvas or generate an entire n8n-compatible flow from plain English.
           </FeatureCard>
           <FeatureCard icon={<Bot />} title="AI agents">
-            Create agents manually or with AI, connect tools and knowledge, and chat live in the playground.
+            Create agents manually or with AI, connect tools and knowledge, and chat live in the
+            playground.
           </FeatureCard>
           <FeatureCard icon={<BookOpenText />} title="Knowledge from your files">
             Attach business policies, FAQs, and handbooks so agents answer from your own material.
           </FeatureCard>
           <FeatureCard icon={<Plug />} title="Integrations">
-            Connect Telegram, Gmail, Google Sheets, Chapa, databases and any service with a web address.
+            Connect Telegram, Gmail, Google Sheets, Chapa, databases and any service with a web
+            address.
           </FeatureCard>
           <FeatureCard icon={<Users />} title="Team workspaces">
             Invite colleagues with roles, from viewer to owner, and keep each organization apart.
@@ -115,7 +117,8 @@ function Index() {
               Agents that follow your rules, not just a prompt
             </h2>
             <p className="mt-4 text-lg text-muted-foreground">
-              Build with Google Gemini (Free &amp; Paid) or OpenAI ChatGPT, decide which tools the agent may use, and test every reply before publishing.
+              Build with Google Gemini (Free &amp; Paid) or OpenAI ChatGPT, decide which tools the
+              agent may use, and test every reply before publishing.
             </p>
             <Button asChild variant="outline" className="mt-6">
               <Link to="/agents">
@@ -125,7 +128,10 @@ function Index() {
           </div>
           <ul className="grid gap-3 sm:grid-cols-2">
             {[
-              ["Choice of model", "Free and Paid Google Gemini or OpenAI ChatGPT models for each agent."],
+              [
+                "Choice of model",
+                "Free and Paid Google Gemini or OpenAI ChatGPT models for each agent.",
+              ],
               ["Tools", "Let agents call your workflows, Google Workspace, and Chapa."],
               ["Memory", "Keep context across multi-turn conversations."],
               ["Guardrails", "Set explicit limits on policy, facts, and escalation."],
@@ -147,7 +153,10 @@ function Index() {
       >
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {INTEGRATIONS.slice(0, 8).map((item) => (
-            <div key={item.name} className="rounded-xl border border-border bg-card px-4 py-3 shadow-soft">
+            <div
+              key={item.name}
+              className="rounded-xl border border-border bg-card px-4 py-3 shadow-soft"
+            >
               <p className="text-sm font-semibold">{item.name}</p>
               <p className="mt-0.5 text-xs text-muted-foreground">{item.group}</p>
             </div>
@@ -167,7 +176,10 @@ function Index() {
       >
         <div className="grid gap-5 sm:grid-cols-2">
           {USE_CASES.map((item, i) => (
-            <article key={item.title} className="rounded-2xl border border-border bg-card p-6 shadow-soft">
+            <article
+              key={item.title}
+              className="rounded-2xl border border-border bg-card p-6 shadow-soft"
+            >
               <p className="eyebrow text-brand-violet">0{i + 1}</p>
               <h3 className="mt-3 text-lg font-semibold">{item.title}</h3>
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{item.body}</p>

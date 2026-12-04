@@ -1,5 +1,13 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, Brain, Gauge, ListChecks, MessagesSquare, ShieldCheck, Wrench } from "lucide-react";
+import {
+  ArrowRight,
+  Brain,
+  Gauge,
+  ListChecks,
+  MessagesSquare,
+  ShieldCheck,
+  Wrench,
+} from "lucide-react";
 
 import { CtaBand, FeatureCard, PageHero, Section, SiteLayout } from "@/components/site/site-layout";
 import { AgentBuilder } from "@/components/studio/agent-builder";
@@ -16,10 +24,22 @@ export const Route = createFileRoute("/agents")({
 });
 
 const STEPS = [
-  ["Describe or draft manually", "Write a one-sentence business brief for AI to generate your agent, or configure every field yourself."],
-  ["Pick Free or Paid models", "Start with Free Gemini models (Hydrogen, Flash Lite) or switch to Paid Gemini (Neon, Carbon, Argon) and OpenAI ChatGPT (GPT-4.1, GPT-4o mini)."],
-  ["Attach tools & knowledge", "Enable Telegram, Gmail, Google Sheets, Chapa, and your own business policies."],
-  ["Test live & export", "Chat with your agent in the real-time playground and export portable JSON."],
+  [
+    "Describe or draft manually",
+    "Write a one-sentence business brief for AI to generate your agent, or configure every field yourself.",
+  ],
+  [
+    "Pick Free Gemini or OpenAI models",
+    "Start with Free Gemini API Key models (Hydrogen, Flash Lite) with no upgrade required, or switch to OpenAI ChatGPT (GPT-4o mini, GPT-4.1).",
+  ],
+  [
+    "Attach tools & knowledge",
+    "Enable Telegram, Gmail, Google Sheets, Chapa, and your own business policies.",
+  ],
+  [
+    "Test live & export",
+    "Chat with your agent in the real-time playground and export portable JSON.",
+  ],
 ] as const;
 
 function AgentsPage() {
@@ -53,7 +73,11 @@ function AgentsPage() {
         <AgentBuilder />
       </Section>
 
-      <Section className="bg-secondary/60" eyebrow="How it works" title="From idea to working agent in four steps">
+      <Section
+        className="bg-secondary/60"
+        eyebrow="How it works"
+        title="From idea to working agent in four steps"
+      >
         <ol className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {STEPS.map(([title, body], i) => (
             <li key={title} className="rounded-2xl border border-border bg-card p-6 shadow-soft">

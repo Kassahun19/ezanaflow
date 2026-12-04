@@ -42,8 +42,7 @@ function FeaturesPage() {
             A canvas with a searchable step library, settings for each step, undo and redo.
           </FeatureCard>
           <FeatureCard icon={<Bot />} title="AI agent builder">
-            Instructions, model choice, tools, memory and guardrails, with a playground for
-            testing.
+            Instructions, model choice, tools, memory and guardrails, with a playground for testing.
           </FeatureCard>
           <FeatureCard icon={<BookOpenText />} title="Knowledge bases">
             Upload PDF, Word, Excel, CSV and text files so agents can search them for answers.
@@ -66,15 +65,13 @@ function FeaturesPage() {
       <Section eyebrow="Manage" title="Built for teams and organizations">
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           <FeatureCard icon={<Users />} title="Workspaces and roles">
-            Owner, admin, developer, editor, viewer and billing manager roles for each
-            organization.
+            Owner, admin, developer, editor, viewer and billing manager roles for each organization.
           </FeatureCard>
           <FeatureCard icon={<ShieldCheck />} title="Separate by design">
             Members only see the workflows, agents and documents of their own organization.
           </FeatureCard>
           <FeatureCard icon={<KeyRound />} title="Protected connections">
-            Passwords and keys for connected services are stored encrypted and never shown in
-            logs.
+            Passwords and keys for connected services are stored encrypted and never shown in logs.
           </FeatureCard>
         </div>
       </Section>

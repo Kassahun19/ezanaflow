@@ -3,10 +3,12 @@ import type { StudioAgent, StudioIntegration, StudioWorkflow } from "./studio-ty
 export const AGENT_STARTER_TEMPLATES: readonly Omit<StudioAgent, "id" | "updatedAt">[] = [
   {
     name: "Addis Shop Support Agent",
-    description: "Answers product, delivery, and Chapa/Telebirr payment questions in English and Amharic.",
+    description:
+      "Answers product, delivery, and Chapa/Telebirr payment questions in English and Amharic.",
     instructions:
       "You are the friendly customer support assistant for an online shop in Addis Ababa. Answer questions about Bole, Kazanchis, and Piassa same-day delivery, cash-on-delivery, Telebirr, and Chapa checkout. Keep replies concise, polite, and accurate. If an order ID is missing, ask for it before promising status.",
-    greeting: "Selam! Welcome to our store. Ask me about delivery zones, Telebirr/Chapa checkout, or your order.",
+    greeting:
+      "Selam! Welcome to our store. Ask me about delivery zones, Telebirr/Chapa checkout, or your order.",
     model: "google/gemini-4-hydrogen",
     status: "active",
     tools: ["Telegram Bot", "Google Sheets", "Chapa Payment Status", "Knowledge Base Search"],
@@ -22,11 +24,13 @@ export const AGENT_STARTER_TEMPLATES: readonly Omit<StudioAgent, "id" | "updated
   },
   {
     name: "Office Intelligence Assistant",
-    description: "Denbegnaye-style office assistant that drafts emails, summarizes memos, and organizes Google Workspace tasks.",
+    description:
+      "Denbegnaye-style office assistant that drafts emails, summarizes memos, and organizes Google Workspace tasks.",
     instructions:
       "You are an executive Office Intelligence agent. Help teams draft professional emails in English or Amharic, extract action items from meeting notes, prepare Google Sheets tracker rows, and summarize long policy PDFs into crisp bullet points.",
-    greeting: "Hello! Paste a memo, email thread, or meeting transcript and tell me how you want it structured.",
-    model: "google/gemini-4-neon",
+    greeting:
+      "Hello! Paste a memo, email thread, or meeting transcript and tell me how you want it structured.",
+    model: "google/gemini-3.1-flash-lite",
     status: "active",
     tools: ["Gmail", "Google Sheets", "Google Calendar", "Google Drive"],
     knowledge:
@@ -41,7 +45,8 @@ export const AGENT_STARTER_TEMPLATES: readonly Omit<StudioAgent, "id" | "updated
   },
   {
     name: "Lead Qualifier & CRM Router",
-    description: "Scores inbound inquiries, extracts company/budget details, and routes hot leads to Sales.",
+    description:
+      "Scores inbound inquiries, extracts company/budget details, and routes hot leads to Sales.",
     instructions:
       "You qualify inbound B2B leads from web forms and WhatsApp. Extract the person's name, organization, team size, automation goal, and urgency. Recommend Starter, Pro, or Business ETB plans accurately.",
     greeting: "Hi! Tell me a bit about your business and what workflow you want to automate.",
@@ -63,7 +68,8 @@ export const AGENT_STARTER_TEMPLATES: readonly Omit<StudioAgent, "id" | "updated
 export const WORKFLOW_STARTER_TEMPLATES: readonly Omit<StudioWorkflow, "id" | "updatedAt">[] = [
   {
     name: "Telegram Support & Sheet Logger",
-    description: "Receives customer Telegram messages, routes via AI Agent, replies, and logs escalations to Google Sheets.",
+    description:
+      "Receives customer Telegram messages, routes via AI Agent, replies, and logs escalations to Google Sheets.",
     status: "active",
     triggerType: "Telegram Bot",
     sampleInput: JSON.stringify(
@@ -94,7 +100,7 @@ export const WORKFLOW_STARTER_TEMPLATES: readonly Omit<StudioWorkflow, "id" | "u
         y: 50,
         model: "google/gemini-4-hydrogen",
         prompt:
-          "Classify the message intent (\"delivery\", \"payment\", or \"escalation\") and write a helpful customer reply. Return JSON with { intent, reply, needsHuman }.",
+          'Classify the message intent ("delivery", "payment", or "escalation") and write a helpful customer reply. Return JSON with { intent, reply, needsHuman }.',
         settings: { Model: "Gemini 4 Hydrogen", Output: "JSON { intent, reply, needsHuman }" },
       },
       {
@@ -135,7 +141,8 @@ export const WORKFLOW_STARTER_TEMPLATES: readonly Omit<StudioWorkflow, "id" | "u
   },
   {
     name: "Office Gmail Triage & Summary",
-    description: "Reads incoming emails, classifies urgency with AI, drafts replies, and posts daily digest.",
+    description:
+      "Reads incoming emails, classifies urgency with AI, drafts replies, and posts daily digest.",
     status: "draft",
     triggerType: "Webhook",
     sampleInput: JSON.stringify(
@@ -166,7 +173,7 @@ export const WORKFLOW_STARTER_TEMPLATES: readonly Omit<StudioWorkflow, "id" | "u
         y: 50,
         model: "google/gemini-4-hydrogen",
         prompt:
-          "Classify the email into category (\"billing\", \"support\", \"partnership\") and urgency (\"high\", \"normal\"), plus draft a concise reply. Return JSON { category, urgency, draftReply }.",
+          'Classify the email into category ("billing", "support", "partnership") and urgency ("high", "normal"), plus draft a concise reply. Return JSON { category, urgency, draftReply }.',
         settings: { Model: "Gemini 4 Hydrogen", Categories: "billing, support, partnership" },
       },
       {
@@ -196,101 +203,104 @@ export const WORKFLOW_STARTER_TEMPLATES: readonly Omit<StudioWorkflow, "id" | "u
   },
 ];
 
-export const INTEGRATION_STARTER_TEMPLATES: readonly Omit<StudioIntegration, "id" | "updatedAt">[] = [
-  {
-    name: "HTTP JSON Echo Test",
-    service: "HTTP API",
-    category: "Developer",
-    authType: "None",
-    method: "POST",
-    endpointTemplate: "https://httpbin.org/post",
-    headersJson: JSON.stringify({ "Content-Type": "application/json" }, null, 2),
-    payloadTemplate: JSON.stringify(
-      {
-        source: "EzanaFlow",
-        workspace: "Demo Business",
-        event: "order.created",
-        amountEtb: 1250,
-      },
-      null,
-      2,
-    ),
-    description: "Live HTTP POST test connector to verify webhook payloads and response parsing.",
-    connected: true,
-  },
-  {
-    name: "Telegram Bot Send Message",
-    service: "Telegram",
-    category: "Messaging",
-    authType: "Bearer Token",
-    method: "POST",
-    endpointTemplate: "https://api.telegram.org/bot{{TELEGRAM_BOT_TOKEN}}/sendMessage",
-    headersJson: JSON.stringify({ "Content-Type": "application/json" }, null, 2),
-    payloadTemplate: JSON.stringify(
-      {
-        chat_id: "{{CHAT_ID}}",
-        text: "Selam from EzanaFlow! Your request has been processed.",
-        parse_mode: "Markdown",
-      },
-      null,
-      2,
-    ),
-    description: "Send automated customer replies and team alerts via your Telegram bot.",
-    connected: false,
-  },
-  {
-    name: "Google Sheets Append Row",
-    service: "Google Sheets",
-    category: "Workspace",
-    authType: "OAuth 2.0",
-    method: "POST",
-    endpointTemplate: "https://sheets.googleapis.com/v4/spreadsheets/{{SPREADSHEET_ID}}/values/Sheet1!A1:append?valueInputOption=USER_ENTERED",
-    headersJson: JSON.stringify(
-      {
-        "Content-Type": "application/json",
-        Authorization: "Bearer {{GOOGLE_ACCESS_TOKEN}}",
-      },
-      null,
-      2,
-    ),
-    payloadTemplate: JSON.stringify(
-      {
-        values: [["2026-12-04", "Abebe Kebede", "Bole Delivery", "1250 ETB"]],
-      },
-      null,
-      2,
-    ),
-    description: "Append AI-extracted orders, leads, or daily reports directly into Google Sheets.",
-    connected: false,
-  },
-  {
-    name: "Chapa Checkout Initialize",
-    service: "Chapa",
-    category: "Data & Payments",
-    authType: "Bearer Token",
-    method: "POST",
-    endpointTemplate: "https://api.chapa.co/v1/transaction/initialize",
-    headersJson: JSON.stringify(
-      {
-        "Content-Type": "application/json",
-        Authorization: "Bearer {{CHAPA_SECRET_KEY}}",
-      },
-      null,
-      2,
-    ),
-    payloadTemplate: JSON.stringify(
-      {
-        amount: "500",
-        currency: "ETB",
-        email: "customer@example.com",
-        first_name: "Abebe",
-        last_name: "Kebede",
-        tx_ref: "ezana-tx-1001",
-      },
-      null,
-      2,
-    ),
-    description: "Generate Ethiopian Birr payment links inside sales and billing automations.",
-    connected: false,
-  },
-];
+export const INTEGRATION_STARTER_TEMPLATES: readonly Omit<StudioIntegration, "id" | "updatedAt">[] =
+  [
+    {
+      name: "HTTP JSON Echo Test",
+      service: "HTTP API",
+      category: "Developer",
+      authType: "None",
+      method: "POST",
+      endpointTemplate: "https://httpbin.org/post",
+      headersJson: JSON.stringify({ "Content-Type": "application/json" }, null, 2),
+      payloadTemplate: JSON.stringify(
+        {
+          source: "EzanaFlow",
+          workspace: "Demo Business",
+          event: "order.created",
+          amountEtb: 1250,
+        },
+        null,
+        2,
+      ),
+      description: "Live HTTP POST test connector to verify webhook payloads and response parsing.",
+      connected: true,
+    },
+    {
+      name: "Telegram Bot Send Message",
+      service: "Telegram",
+      category: "Messaging",
+      authType: "Bearer Token",
+      method: "POST",
+      endpointTemplate: "https://api.telegram.org/bot{{TELEGRAM_BOT_TOKEN}}/sendMessage",
+      headersJson: JSON.stringify({ "Content-Type": "application/json" }, null, 2),
+      payloadTemplate: JSON.stringify(
+        {
+          chat_id: "{{CHAT_ID}}",
+          text: "Selam from EzanaFlow! Your request has been processed.",
+          parse_mode: "Markdown",
+        },
+        null,
+        2,
+      ),
+      description: "Send automated customer replies and team alerts via your Telegram bot.",
+      connected: false,
+    },
+    {
+      name: "Google Sheets Append Row",
+      service: "Google Sheets",
+      category: "Workspace",
+      authType: "OAuth 2.0",
+      method: "POST",
+      endpointTemplate:
+        "https://sheets.googleapis.com/v4/spreadsheets/{{SPREADSHEET_ID}}/values/Sheet1!A1:append?valueInputOption=USER_ENTERED",
+      headersJson: JSON.stringify(
+        {
+          "Content-Type": "application/json",
+          Authorization: "Bearer {{GOOGLE_ACCESS_TOKEN}}",
+        },
+        null,
+        2,
+      ),
+      payloadTemplate: JSON.stringify(
+        {
+          values: [["2026-12-04", "Abebe Kebede", "Bole Delivery", "1250 ETB"]],
+        },
+        null,
+        2,
+      ),
+      description:
+        "Append AI-extracted orders, leads, or daily reports directly into Google Sheets.",
+      connected: false,
+    },
+    {
+      name: "Chapa Checkout Initialize",
+      service: "Chapa",
+      category: "Data & Payments",
+      authType: "Bearer Token",
+      method: "POST",
+      endpointTemplate: "https://api.chapa.co/v1/transaction/initialize",
+      headersJson: JSON.stringify(
+        {
+          "Content-Type": "application/json",
+          Authorization: "Bearer {{CHAPA_SECRET_KEY}}",
+        },
+        null,
+        2,
+      ),
+      payloadTemplate: JSON.stringify(
+        {
+          amount: "500",
+          currency: "ETB",
+          email: "customer@example.com",
+          first_name: "Abebe",
+          last_name: "Kebede",
+          tx_ref: "ezana-tx-1001",
+        },
+        null,
+        2,
+      ),
+      description: "Generate Ethiopian Birr payment links inside sales and billing automations.",
+      connected: false,
+    },
+  ];

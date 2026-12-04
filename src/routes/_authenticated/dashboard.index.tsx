@@ -36,7 +36,9 @@ function StatCard({
         {icon}
         {label}
       </div>
-      <p className="mt-3 font-display text-2xl font-semibold tracking-tight tabular-nums">{value}</p>
+      <p className="mt-3 font-display text-2xl font-semibold tracking-tight tabular-nums">
+        {value}
+      </p>
       <p className="mt-1 text-xs text-muted-foreground">{note}</p>
     </div>
   );
@@ -72,9 +74,7 @@ function OverviewPage() {
     <>
       <p className="eyebrow text-primary">Overview</p>
       <h1 className="mt-2 text-3xl font-semibold">Welcome, {firstName}</h1>
-      <p className="mt-2 text-muted-foreground">
-        This is the home of {data.organization.name}.
-      </p>
+      <p className="mt-2 text-muted-foreground">This is the home of {data.organization.name}.</p>
 
       <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard
@@ -114,7 +114,8 @@ function OverviewPage() {
               {formatCount(counts.agents)}
             </p>
             <p className="mt-1 text-xs text-muted-foreground">
-              Plan cap: {plan.activeAgents === null ? "Custom" : `${formatCount(plan.activeAgents)} active`}
+              Plan cap:{" "}
+              {plan.activeAgents === null ? "Custom" : `${formatCount(plan.activeAgents)} active`}
             </p>
           </div>
           <Button asChild size="sm" variant="outline" className="mt-4 justify-between">
@@ -134,7 +135,9 @@ function OverviewPage() {
             </p>
             <p className="mt-1 text-xs text-muted-foreground">
               Monthly limit:{" "}
-              {plan.workflowExecutions === null ? "Custom" : `${formatCount(plan.workflowExecutions)} runs`}
+              {plan.workflowExecutions === null
+                ? "Custom"
+                : `${formatCount(plan.workflowExecutions)} runs`}
             </p>
           </div>
           <Button asChild size="sm" variant="outline" className="mt-4 justify-between">

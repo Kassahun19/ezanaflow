@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
 
 import { AGENT_MODELS, FREE_MODELS, PAID_MODELS, isConnectedModel } from "@/lib/agent-models";
-import { agentFormSchema, canBuildAgents, canTurnOnAgent, parseAgentDraft } from "@/lib/agent-rules";
+import {
+  agentFormSchema,
+  canBuildAgents,
+  canTurnOnAgent,
+  parseAgentDraft,
+} from "@/lib/agent-rules";
 
 describe("active agent limit per plan", () => {
   it("allows 1 active agent on Free and blocks the second", () => {
@@ -23,7 +28,8 @@ describe("active agent limit per plan", () => {
 
 describe("who can build agents", () => {
   it("lets owners, admins, developers and editors build", () => {
-    for (const role of ["owner", "admin", "developer", "editor"]) expect(canBuildAgents(role)).toBe(true);
+    for (const role of ["owner", "admin", "developer", "editor"])
+      expect(canBuildAgents(role)).toBe(true);
   });
   it("does not let viewers or billing managers build", () => {
     for (const role of ["viewer", "billing_manager"]) expect(canBuildAgents(role)).toBe(false);
@@ -31,19 +37,25 @@ describe("who can build agents", () => {
 });
 
 describe("agent models", () => {
-  it("offers both Free and Paid AI models across Gemini and OpenAI ChatGPT", () => {
+  it("offers Free Gemini API key models and OpenAI ChatGPT models", () => {
     const connected = new Set(AGENT_MODELS.filter((m) => m.connected).map((m) => m.family));
-    expect([...connected].sort()).toEqual(["ChatGPT", "Gemini"]);
+    expect([...connected].sort()).toEqual(["ChatGPT", "Claude", "Gemini", "Groq", "OpenRouter"]);
     expect(FREE_MODELS.length).toBeGreaterThanOrEqual(2);
-    expect(PAID_MODELS.length).toBeGreaterThanOrEqual(4);
+    expect(PAID_MODELS.length).toBeGreaterThanOrEqual(2);
   });
-  it("supports Free and Paid Gemini and OpenAI model IDs and rejects unknown model ids", () => {
+  it("supports Free Gemini and OpenAI model IDs and rejects unknown model ids", () => {
     expect(isConnectedModel("google/gemini-4-hydrogen")).toBe(true);
-    expect(isConnectedModel("google/gemini-4-neon")).toBe(true);
+    expect(isConnectedModel("google/gemini-3.1-flash-lite")).toBe(true);
     expect(isConnectedModel("openai/gpt-4.1")).toBe(true);
     expect(isConnectedModel("openai/gpt-4o-mini")).toBe(true);
     expect(isConnectedModel("unknown/model")).toBe(false);
-    const form = { name: "A", description: "", instructions: "Help.", greeting: "", model: "unknown/model" };
+    const form = {
+      name: "A",
+      description: "",
+      instructions: "Help.",
+      greeting: "",
+      model: "unknown/model",
+    };
     expect(agentFormSchema.safeParse(form).success).toBe(false);
   });
 });

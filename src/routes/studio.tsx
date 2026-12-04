@@ -45,7 +45,8 @@ function StudioPage() {
               Build AI Agents, Workflows &amp; Integrations
             </h1>
             <p className="mt-2 max-w-2xl text-sm text-navy-muted sm:text-base">
-              Create manually or auto-generate using Free and Paid Google Gemini and OpenAI ChatGPT models. Test live and export portable JSON.
+              Create manually or auto-generate using Free and Paid Google Gemini and OpenAI ChatGPT
+              models. Test live and export portable JSON.
             </p>
           </div>
           <div className="inline-flex rounded-xl border border-navy-border bg-navy-soft p-1">

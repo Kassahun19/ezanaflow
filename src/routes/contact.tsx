@@ -13,7 +13,10 @@ import { seo } from "@/lib/seo";
 
 export const Route = createFileRoute("/contact")({
   head: () =>
-    seo("Contact — EzanaFlow", "Ask a question, request an Enterprise plan or tell us what you want to automate."),
+    seo(
+      "Contact — EzanaFlow",
+      "Ask a question, request an Enterprise plan or tell us what you want to automate.",
+    ),
   component: ContactPage,
 });
 
@@ -74,7 +77,11 @@ function ContactPage() {
               <p className="mt-2 text-muted-foreground">We'll reply to {form.email.trim()}.</p>
             </div>
           ) : (
-            <form onSubmit={onSubmit} noValidate className="grid gap-4 rounded-2xl border border-border bg-card p-6 shadow-soft sm:p-8">
+            <form
+              onSubmit={onSubmit}
+              noValidate
+              className="grid gap-4 rounded-2xl border border-border bg-card p-6 shadow-soft sm:p-8"
+            >
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="grid gap-1.5">
                   <Label htmlFor="name">Name</Label>

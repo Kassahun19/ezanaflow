@@ -68,47 +68,50 @@ export const draftAgent = createServerFn({ method: "POST" })
 export const setAgentStatus = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) => z.object({ agentId: z.uuid(), active: z.boolean() }).parse(d))
-  .handler(async ({ data, context }): Promise<{ status: "draft" | "active" } | { error: string }> => {
-    const agent = await context.supabase
-      .from("agents")
-      .select("id, organization_id, status, organizations(plan)")
-      .eq("id", data.agentId)
-      .maybeSingle();
-    if (agent.error) throw agent.error;
-    if (!agent.data) return { error: "That agent no longer exists." };
-
-    const membership = await context.supabase
-      .from("organization_members")
-      .select("role")
-      .eq("organization_id", agent.data.organization_id)
-      .eq("user_id", context.userId)
-      .maybeSingle();
-    if (membership.error) throw membership.error;
-    if (!membership.data || !canBuildAgents(membership.data.role)) {
-      return { error: "Your role in this workspace cannot switch agents on or off." };
-    }
-
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    if (data.active && agent.data.status !== "active") {
-      const active = await supabaseAdmin
+  .handler(
+    async ({ data, context }): Promise<{ status: "draft" | "active" } | { error: string }> => {
+      const agent = await context.supabase
         .from("agents")
-        .select("id", { count: "exact", head: true })
-        .eq("organization_id", agent.data.organization_id)
-        .eq("status", "active");
-      if (active.error) throw active.error;
-      const plan = agent.data.organizations?.plan ?? "free";
-      if (!canTurnOnAgent(plan, active.count ?? 0)) {
-        return {
-          error: "Your plan's limit of active agents is reached. Switch another agent off or upgrade your plan.",
-        };
-      }
-    }
+        .select("id, organization_id, status, organizations(plan)")
+        .eq("id", data.agentId)
+        .maybeSingle();
+      if (agent.error) throw agent.error;
+      if (!agent.data) return { error: "That agent no longer exists." };
 
-    const status = data.active ? "active" : "draft";
-    const update = await supabaseAdmin.from("agents").update({ status }).eq("id", agent.data.id);
-    if (update.error) throw update.error;
-    return { status };
-  });
+      const membership = await context.supabase
+        .from("organization_members")
+        .select("role")
+        .eq("organization_id", agent.data.organization_id)
+        .eq("user_id", context.userId)
+        .maybeSingle();
+      if (membership.error) throw membership.error;
+      if (!membership.data || !canBuildAgents(membership.data.role)) {
+        return { error: "Your role in this workspace cannot switch agents on or off." };
+      }
+
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      if (data.active && agent.data.status !== "active") {
+        const active = await supabaseAdmin
+          .from("agents")
+          .select("id", { count: "exact", head: true })
+          .eq("organization_id", agent.data.organization_id)
+          .eq("status", "active");
+        if (active.error) throw active.error;
+        const plan = agent.data.organizations?.plan ?? "free";
+        if (!canTurnOnAgent(plan, active.count ?? 0)) {
+          return {
+            error:
+              "Your plan's limit of active agents is reached. Switch another agent off or upgrade your plan.",
+          };
+        }
+      }
+
+      const status = data.active ? "active" : "draft";
+      const update = await supabaseAdmin.from("agents").update({ status }).eq("id", agent.data.id);
+      if (update.error) throw update.error;
+      return { status };
+    },
+  );
 
 export const sendAgentMessage = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -125,9 +128,11 @@ export const sendAgentMessage = createServerFn({ method: "POST" })
       .maybeSingle();
     if (agent.error) throw agent.error;
     if (!agent.data) return { error: "That agent no longer exists." };
-    if (agent.data.status !== "active") return { error: "Switch this agent on before chatting with it." };
+    if (agent.data.status !== "active")
+      return { error: "Switch this agent on before chatting with it." };
     const model = agent.data.model;
-    if (!isConnectedModel(model)) return { error: "This agent's AI model is not connected. Choose another model in Setup." };
+    if (!isConnectedModel(model))
+      return { error: "This agent's AI model is not connected. Choose another model in Setup." };
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const dayStart = new Date();
@@ -152,9 +157,10 @@ export const sendAgentMessage = createServerFn({ method: "POST" })
       .order("created_at", { ascending: false })
       .limit(HISTORY_TURNS);
     if (history.error) throw history.error;
-    const turns: ChatTurn[] = history.data
-      .reverse()
-      .map((m) => ({ role: m.role === "assistant" ? ("assistant" as const) : ("user" as const), content: m.content }));
+    const turns: ChatTurn[] = history.data.reverse().map((m) => ({
+      role: m.role === "assistant" ? ("assistant" as const) : ("user" as const),
+      content: m.content,
+    }));
     // The models expect a conversation that opens with the person.
     while (turns[0]?.role === "assistant") turns.shift();
     turns.push({ role: "user", content: data.content });
@@ -174,10 +180,20 @@ export const sendAgentMessage = createServerFn({ method: "POST" })
     if (!reply) return { error: "The AI model returned an empty answer. Please try again." };
 
     const now = Date.now();
-    const base = { organization_id: agent.data.organization_id, agent_id: agent.data.id, user_id: context.userId };
+    const base = {
+      organization_id: agent.data.organization_id,
+      agent_id: agent.data.id,
+      user_id: context.userId,
+    };
     const saved = await supabaseAdmin.from("agent_messages").insert([
       { ...base, role: "user", content: data.content, created_at: new Date(now).toISOString() },
-      { ...base, role: "assistant", content: reply.slice(0, 40000), model, created_at: new Date(now + 1).toISOString() },
+      {
+        ...base,
+        role: "assistant",
+        content: reply.slice(0, 40000),
+        model,
+        created_at: new Date(now + 1).toISOString(),
+      },
     ]);
     if (saved.error) throw saved.error;
     return { reply };
@@ -187,7 +203,11 @@ export const clearAgentChat = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) => z.object({ agentId: z.uuid() }).parse(d))
   .handler(async ({ data, context }): Promise<{ ok: true }> => {
-    const agent = await context.supabase.from("agents").select("id").eq("id", data.agentId).maybeSingle();
+    const agent = await context.supabase
+      .from("agents")
+      .select("id")
+      .eq("id", data.agentId)
+      .maybeSingle();
     if (agent.error) throw agent.error;
     if (!agent.data) return { ok: true };
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");

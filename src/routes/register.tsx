@@ -13,7 +13,10 @@ import { seo } from "@/lib/seo";
 
 export const Route = createFileRoute("/register")({
   head: () =>
-    seo("Create your account — EzanaFlow", "Create a free EzanaFlow workspace and build your first automation."),
+    seo(
+      "Create your account — EzanaFlow",
+      "Create a free EzanaFlow workspace and build your first automation.",
+    ),
   component: RegisterPage,
 });
 

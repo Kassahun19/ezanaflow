@@ -1,0 +1,8 @@
+{
+  "name": "EzanaFlow",
+  "description": "AI Agent Builder, Visual Workflow Automation, and Service Integrations Platform powered by Google Gemini and OpenAI.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

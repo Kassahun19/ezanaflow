@@ -41,14 +41,21 @@ function IntegrationsPage() {
         <IntegrationsStudio />
       </Section>
 
-      <Section className="bg-secondary/60" eyebrow="Directory" title="Supported services & AI models">
+      <Section
+        className="bg-secondary/60"
+        eyebrow="Directory"
+        title="Supported services & AI models"
+      >
         <div className="space-y-12">
           {GROUPS.map((group) => (
             <div key={group}>
               <h2 className="eyebrow text-primary">{group}</h2>
               <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {INTEGRATIONS.filter((item) => item.group === group).map((item) => (
-                  <li key={item.name} className="rounded-2xl border border-border bg-card p-5 shadow-soft">
+                  <li
+                    key={item.name}
+                    className="rounded-2xl border border-border bg-card p-5 shadow-soft"
+                  >
                     <h3 className="font-semibold">{item.name}</h3>
                     <p className="mt-1.5 text-sm text-muted-foreground">{item.detail}</p>
                   </li>

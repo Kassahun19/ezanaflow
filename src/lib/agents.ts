@@ -4,7 +4,8 @@ import { supabase } from "@/integrations/supabase/client";
 
 // Reads run in the browser as the signed-in user; row-level security limits them to the
 // person's own workspaces and, for chats, to their own messages.
-const AGENT_COLUMNS = "id, organization_id, name, description, instructions, greeting, model, status, updated_at";
+const AGENT_COLUMNS =
+  "id, organization_id, name, description, instructions, greeting, model, status, updated_at";
 
 export const agentsQuery = (organizationId: string) =>
   queryOptions({
@@ -24,7 +25,11 @@ export const agentQuery = (agentId: string) =>
   queryOptions({
     queryKey: ["agent", agentId],
     queryFn: async () => {
-      const { data, error } = await supabase.from("agents").select(AGENT_COLUMNS).eq("id", agentId).maybeSingle();
+      const { data, error } = await supabase
+        .from("agents")
+        .select(AGENT_COLUMNS)
+        .eq("id", agentId)
+        .maybeSingle();
       if (error) throw error;
       return data;
     },

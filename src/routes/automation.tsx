@@ -54,7 +54,10 @@ function AutomationPage() {
       >
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {NODE_CATEGORIES.map((category) => (
-            <div key={category.name} className="rounded-2xl border border-border bg-card p-5 shadow-soft">
+            <div
+              key={category.name}
+              className="rounded-2xl border border-border bg-card p-5 shadow-soft"
+            >
               <h3 className="eyebrow text-primary">{category.name}</h3>
               <ul className="mt-3 space-y-1.5 text-sm">
                 {category.nodes.map((node) => (

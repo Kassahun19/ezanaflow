@@ -99,7 +99,8 @@ export function recordFreeCreditUsage(modelId: string): FreeCreditsState {
     window.dispatchEvent(
       new CustomEvent(CREDITS_EXHAUSTED_EVENT, {
         detail: {
-          reason: "Your workspace reached its daily free AI credit limit. Switch to a Paid plan or another model to continue.",
+          reason:
+            "Your workspace reached its daily free AI credit limit. Switch to a Paid plan or another model to continue.",
           modelId,
         },
       }),
@@ -118,9 +119,7 @@ export function triggerCreditsExhaustedPrompt(reason: string, modelId?: string):
   };
   saveFreeCreditsState(next);
   if (typeof window !== "undefined") {
-    window.dispatchEvent(
-      new CustomEvent(CREDITS_EXHAUSTED_EVENT, { detail: { reason, modelId } }),
-    );
+    window.dispatchEvent(new CustomEvent(CREDITS_EXHAUSTED_EVENT, { detail: { reason, modelId } }));
   }
 }
 
@@ -222,7 +221,10 @@ export function saveAgentChats(chats: Record<string, AgentMessageItem[]>): void 
 /** Exports an EzanaFlow workflow into an n8n-compatible workflow JSON document. */
 export function exportWorkflowToN8nJson(workflow: StudioWorkflow): string {
   const nameById = new Map(workflow.nodes.map((n) => [n.id, n.label]));
-  const connections: Record<string, { main: Array<Array<{ node: string; type: "main"; index: number }>> }> = {};
+  const connections: Record<
+    string,
+    { main: Array<Array<{ node: string; type: "main"; index: number }>> }
+  > = {};
 
   for (const edge of workflow.edges) {
     const fromName = nameById.get(edge.from);

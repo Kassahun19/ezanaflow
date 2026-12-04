@@ -10,7 +10,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { seo } from "@/lib/seo";
 
 export const Route = createFileRoute("/reset-password")({
-  head: () => seo("Choose a new password — EzanaFlow", "Set a new password for your EzanaFlow account."),
+  head: () =>
+    seo("Choose a new password — EzanaFlow", "Set a new password for your EzanaFlow account."),
   component: ResetPasswordPage,
 });
 

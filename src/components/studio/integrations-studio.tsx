@@ -1,13 +1,4 @@
-import {
-  Check,
-  Loader2,
-  Play,
-  Plug,
-  Plus,
-  Sparkles,
-  Trash2,
-  Wand2,
-} from "lucide-react";
+import { Check, Loader2, Play, Plug, Plus, Sparkles, Trash2, Wand2 } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
@@ -23,15 +14,9 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  DEFAULT_AGENT_MODEL,
-  findModel,
-  type ConnectedModelId,
-} from "@/lib/agent-models";
-import {
-  aiBuildIntegration,
-  testHttpIntegration,
-} from "@/lib/ai/studio.functions";
+import { DEFAULT_AGENT_MODEL, findModel, type ConnectedModelId } from "@/lib/agent-models";
+import { aiBuildIntegration, testHttpIntegration } from "@/lib/ai/studio.functions";
+import { getAuthHeaders } from "@/lib/credentials-client";
 import {
   loadStudioIntegrations,
   makeId,
@@ -40,9 +25,11 @@ import {
   triggerCreditsExhaustedPrompt,
 } from "@/lib/studio-store";
 import type { IntegrationCategory, StudioIntegration } from "@/lib/studio-types";
+import { useWorkspaceAiConfig } from "@/lib/use-workspace-ai-config";
 import { cn } from "@/lib/utils";
 
 import { ModelSelectItems } from "./model-select-items";
+import { ProviderConfigNotice } from "./provider-config-notice";
 
 const INTEGRATION_IDEAS = [
   "Connect WhatsApp Cloud API to send order confirmation messages to customers.",
@@ -50,7 +37,14 @@ const INTEGRATION_IDEAS = [
   "Connect an open currency exchange REST API using GET to read live ETB rates.",
 ] as const;
 
-export function IntegrationsStudio({ showCreditPrompt = true }: { showCreditPrompt?: boolean } = {}) {
+export function IntegrationsStudio({
+  organizationId,
+  showCreditPrompt = true,
+}: {
+  organizationId?: string;
+  showCreditPrompt?: boolean;
+} = {}) {
+  const aiConfig = useWorkspaceAiConfig(organizationId);
   const [integrations, setIntegrations] = useState<StudioIntegration[]>([]);
   const [selectedId, setSelectedId] = useState<string>("");
 
@@ -59,6 +53,26 @@ export function IntegrationsStudio({ showCreditPrompt = true }: { showCreditProm
   const [generating, setGenerating] = useState(false);
 
   const [testing, setTesting] = useState(false);
+
+  useEffect(() => {
+    if (!aiConfig.isWorkspaceScoped || aiConfig.isLoading) return;
+    if (!aiConfig.canSelectModel(architectModel)) {
+      setArchitectModel(aiConfig.defaultModel);
+    } else if (
+      aiConfig.defaultModel &&
+      architectModel === DEFAULT_AGENT_MODEL &&
+      !aiConfig.geminiConfigured
+    ) {
+      setArchitectModel(aiConfig.defaultModel);
+    }
+  }, [
+    aiConfig.isWorkspaceScoped,
+    aiConfig.isLoading,
+    aiConfig.defaultModel,
+    aiConfig.geminiConfigured,
+    aiConfig,
+    architectModel,
+  ]);
 
   useEffect(() => {
     const initial = loadStudioIntegrations();
@@ -129,9 +143,18 @@ export function IntegrationsStudio({ showCreditPrompt = true }: { showCreditProm
       toast.error("Describe the integration or API you want to connect.");
       return;
     }
+    const validationErr = aiConfig.validateBeforeRun(architectModel);
+    if (validationErr) {
+      toast.error(validationErr);
+      return;
+    }
     setGenerating(true);
     try {
-      const res = await aiBuildIntegration({ data: { prompt, architectModel } });
+      const headers = await getAuthHeaders();
+      const res = await aiBuildIntegration({
+        data: { prompt, architectModel, organizationId: aiConfig.organizationId },
+        headers,
+      });
       if ("error" in res) {
         if (res.errorCode === "CREDITS_EXHAUSTED") {
           triggerCreditsExhaustedPrompt(res.error, architectModel);
@@ -163,7 +186,9 @@ export function IntegrationsStudio({ showCreditPrompt = true }: { showCreditProm
   async function runEndpointTest() {
     if (!active || testing) return;
     if (active.endpointTemplate.includes("{{")) {
-      toast.error("Replace {{PLACEHOLDER}} tokens in the endpoint URL with a real test URL (e.g. https://httpbin.org/post) before testing.");
+      toast.error(
+        "Replace {{PLACEHOLDER}} tokens in the endpoint URL with a real test URL (e.g. https://httpbin.org/post) before testing.",
+      );
       return;
     }
     setTesting(true);
@@ -245,6 +270,7 @@ export function IntegrationsStudio({ showCreditPrompt = true }: { showCreditProm
       </aside>
 
       <div className="space-y-6">
+        <ProviderConfigNotice aiConfig={aiConfig} />
         <form
           onSubmit={handleAiBuild}
           className="rounded-2xl border border-border bg-card p-5 shadow-soft"
@@ -272,7 +298,12 @@ export function IntegrationsStudio({ showCreditPrompt = true }: { showCreditProm
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <ModelSelectItems />
+                  <ModelSelectItems
+                    configuredProviders={
+                      aiConfig.isWorkspaceScoped ? aiConfig.configuredProviders : undefined
+                    }
+                    dynamicModelsByProvider={aiConfig.dynamicModelsByProvider}
+                  />
                 </SelectContent>
               </Select>
               <Button type="submit" disabled={generating}>
@@ -326,7 +357,11 @@ export function IntegrationsStudio({ showCreditPrompt = true }: { showCreditProm
                   {active.connected ? "Active Connector" : "Mark Active"}
                 </Button>
                 <Button type="button" size="sm" onClick={runEndpointTest} disabled={testing}>
-                  {testing ? <Loader2 className="size-4 animate-spin" /> : <Play className="size-4" />}
+                  {testing ? (
+                    <Loader2 className="size-4 animate-spin" />
+                  ) : (
+                    <Play className="size-4" />
+                  )}
                   {testing ? "Testing…" : "Test Endpoint"}
                 </Button>
               </div>
@@ -360,13 +395,19 @@ export function IntegrationsStudio({ showCreditPrompt = true }: { showCreditProm
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      {(["Messaging", "Workspace", "AI Models", "Data & Payments", "Developer"] as const).map(
-                        (cat) => (
-                          <SelectItem key={cat} value={cat}>
-                            {cat}
-                          </SelectItem>
-                        ),
-                      )}
+                      {(
+                        [
+                          "Messaging",
+                          "Workspace",
+                          "AI Models",
+                          "Data & Payments",
+                          "Developer",
+                        ] as const
+                      ).map((cat) => (
+                        <SelectItem key={cat} value={cat}>
+                          {cat}
+                        </SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
                 </div>
@@ -377,7 +418,9 @@ export function IntegrationsStudio({ showCreditPrompt = true }: { showCreditProm
                   <Label htmlFor="int-method">Method</Label>
                   <Select
                     value={active.method}
-                    onValueChange={(v) => updateActive({ method: v as StudioIntegration["method"] })}
+                    onValueChange={(v) =>
+                      updateActive({ method: v as StudioIntegration["method"] })
+                    }
                   >
                     <SelectTrigger id="int-method">
                       <SelectValue />
